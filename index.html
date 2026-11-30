@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef6fb">
+<title>Azz Routine — daily habit deck</title>
+<style>
+:root{
+  --fb:"Baloo 2","Nunito",system-ui,sans-serif;
+  --f:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bg:#eef6fb; --glass:rgba(255,255,255,.66); --glass2:rgba(255,255,255,.85);
+  --line:rgba(12,74,110,.16); --line2:rgba(12,74,110,.34);
+  --ink:#0a2540; --ink2:#274b66; --mut:#5b7a90;
+  --cy:#0ea5e9; --em:#059669; --am:#b45309; --rd:#e11d48; --vi:#7c3aed;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--f);font-size:15px;line-height:1.55;color:var(--ink);
+  background:
+    radial-gradient(120% 70% at 85% -10%,rgba(56,189,248,.20),transparent 60%),
+    radial-gradient(90% 60% at 10% 110%,rgba(45,212,191,.16),transparent 60%),
+    var(--bg);
+  min-height:100vh;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 90px}
+header{display:flex;align-items:center;gap:14px;padding:6px 2px 14px}
+.brand{font:800 26px var(--fb);letter-spacing:.01em}
+.brand small{display:block;font:700 11px var(--f);color:var(--mut);letter-spacing:.14em;text-transform:uppercase}
+.ringbox{margin-left:auto;position:relative;width:64px;height:64px;flex:none}
+.ringbox svg{transform:rotate(-90deg)}
+.ringbox b{position:absolute;inset:0;display:grid;place-items:center;font:800 15px var(--fb);color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.stat{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:10px 12px;text-align:center}
+.stat b{display:block;font:800 20px var(--fb)}
+.stat span{font:700 10.5px var(--f);color:var(--mut);letter-spacing:.1em;text-transform:uppercase}
+.week{display:flex;gap:6px;margin:0 0 16px;overflow-x:auto;padding:2px}
+.wd{flex:1;min-width:44px;border:1px solid var(--line);border-radius:14px;background:var(--glass);
+  padding:8px 4px;text-align:center;cursor:pointer;transition:transform .15s,border-color .15s}
+.wd:active{transform:scale(.94)}
+.wd .dn{font:800 10px var(--f);color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.wd .dd{font:800 16px var(--fb)}
+.wd .bar{height:5px;border-radius:99px;background:rgba(12,74,110,.12);margin:6px 4px 2px;overflow:hidden}
+.wd .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#0ea5e9)}
+.wd.on{border-color:var(--cy);background:var(--glass2);box-shadow:0 6px 18px rgba(14,165,233,.18)}
+.wd.full .bar i{background:linear-gradient(90deg,#34d399,#059669)}
+.slot{margin:0 0 6px;font:800 12px var(--f);color:var(--mut);letter-spacing:.16em;text-transform:uppercase;
+  display:flex;align-items:center;gap:8px}
+.slot::after{content:"";flex:1;height:1px;background:var(--line)}
+.hab{display:flex;align-items:center;gap:12px;background:var(--glass);border:1px solid var(--line);
+  border-radius:18px;padding:12px 14px;margin:0 0 9px;transition:transform .15s,box-shadow .15s;position:relative}
+.hab:active{transform:scale(.985)}
+.hab .emo{font-size:24px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;flex:none;
+  background:var(--hc,rgba(14,165,233,.14))}
+.hab .nm{font:800 15.5px var(--fb);line-height:1.25}
+.hab .mt{font:700 11.5px var(--f);color:var(--mut)}
+.hab .dots{display:flex;gap:3px;margin-top:5px}
+.hab .dots i{width:9px;height:9px;border-radius:3px;background:rgba(12,74,110,.12)}
+.hab .dots i.y{background:var(--hd,#0ea5e9)}
+.hab .tick{margin-left:auto;width:44px;height:44px;border-radius:50%;border:2px solid var(--line2);
+  background:var(--glass2);display:grid;place-items:center;font:800 18px var(--fb);color:transparent;
+  cursor:pointer;flex:none;transition:all .18s}
+.hab.done{border-color:color-mix(in srgb,var(--hd,#0ea5e9) 55%,transparent);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--hd,#0ea5e9) 10%,#fff),var(--glass2))}
+.hab.done .tick{background:var(--hd,#0ea5e9);border-color:transparent;color:#04122b;
+  box-shadow:0 8px 20px color-mix(in srgb,var(--hd,#0ea5e9) 40%,transparent)}
+.hab .del{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--mut);font-size:13px;
+  cursor:pointer;opacity:0;transition:opacity .15s;padding:4px}
+.hab:hover .del,.hab:focus-within .del{opacity:.8}
+.flame{font:800 11px var(--f);color:var(--am)}
+.addbar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(238,246,251,0),rgba(238,246,251,.9) 30%);display:flex;gap:8px;
+  justify-content:center;flex-wrap:wrap;z-index:5}
+.btn{font:800 12.5px var(--f);letter-spacing:.04em;color:#0369a1;background:var(--glass2);
+  border:1px solid rgba(2,132,199,.4);border-radius:999px;padding:11px 18px;cursor:pointer;min-height:44px}
+.btn.pri{background:linear-gradient(120deg,#7dd3fc,#0ea5e9);color:#04122b;border-color:transparent;
+  box-shadow:0 8px 22px rgba(14,165,233,.3)}
+.btn:active{transform:scale(.96)}
+form.add{display:none;gap:8px;flex-wrap:wrap;background:var(--glass2);border:1px solid var(--line2);
+  border-radius:18px;padding:12px;margin:4px 0 12px}
+form.add.on{display:flex}
+form.add input,form.add select{font:700 13px var(--f);color:var(--ink);background:#fff;
+  border:1px solid var(--line2);border-radius:12px;padding:10px 12px;outline:none;min-height:44px}
+form.add input[name=nm]{flex:1;min-width:140px}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:rgba(10,37,64,.94);
+  color:#eaf6ff;font:700 13px var(--f);border-radius:999px;padding:10px 18px;z-index:9;opacity:0;
+  transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+#confx{position:fixed;inset:0;pointer-events:none;z-index:8}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.addbar,.del{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Azz Routine<small>daily habit deck</small></div>
+    <div class="ringbox" id="ringbox" title="Today's completion">
+      <svg width="64" height="64" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(12,74,110,.14)" stroke-width="7"/>
+        <circle id="ringfg" cx="32" cy="32" r="27" fill="none" stroke="#0ea5e9" stroke-width="7"
+          stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="169.6"/>
+      </svg><b id="ringpct">0%</b>
+    </div>
+  </header>
+  <div class="stats">
+    <div class="stat"><b id="stToday">0/0</b><span>today</span></div>
+    <div class="stat"><b id="stPerfect">0</b><span>perfect-day streak</span></div>
+    <div class="stat"><b id="stWeek">0%</b><span>7-day score</span></div>
+  </div>
+  <div class="week" id="week"></div>
+  <div id="slots"></div>
+  <form class="add" id="addf">
+    <input name="nm" placeholder="Habit name (e.g. 10 physics numericals)" maxlength="60" required>
+    <input name="emo" placeholder="Emoji" maxlength="4" style="width:76px" value="✅">
+    <select name="slot">
+      <option value="Morning">Morning</option><option value="Afternoon">Afternoon</option>
+      <option value="Evening">Evening</option><option value="Night">Night</option>
+    </select>
+    <button class="btn pri" type="submit">Add habit</button>
+    <button class="btn" type="button" id="addcancel">Cancel</button>
+  </form>
+</div>
+<div class="addbar">
+  <button class="btn pri" id="addbtn" type="button">+ New habit</button>
+  <button class="btn" id="todaybtn" type="button">Jump to today</button>
+  <button class="btn" id="expbtn" type="button">Backup</button>
+  <button class="btn" id="impbtn" type="button">Restore</button>
+  <input type="file" id="impf" accept="application/json" hidden>
+</div>
+<canvas id="confx"></canvas>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+var KEY="azzroutine_v1";
+var COLS=["#0ea5e9","#059669","#b45309","#7c3aed","#e11d48","#0d9488"];
+var SLOTS=["Morning","Afternoon","Evening","Night"];
+var SLOT_EMO={Morning:"🌅",Afternoon:"☀️",Evening:"🌇",Night:"🌙"};
+function today(){var d=new Date();return iso(d);}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function load(){
+  try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.habits)return s;}catch(e){}
+  return {habits:[
+    {id:"h1",nm:"Five prayers on time",emo:"🕌",slot:"Morning",c:0},
+    {id:"h2",nm:"Kalima / Quran recitation 10 min",emo:"📿",slot:"Morning",c:5},
+    {id:"h3",nm:"25-min study sprint before school",emo:"⚡",slot:"Morning",c:1},
+    {id:"h4",nm:"Revise yesterday's notes once",emo:"📒",slot:"Afternoon",c:3},
+    {id:"h5",nm:"10 physics numericals",emo:"🧮",slot:"Evening",c:2},
+    {id:"h6",nm:"Walk or exercise 20 min",emo:"🏃",slot:"Evening",c:4},
+    {id:"h7",nm:"Flashcard drill before sleep",emo:"🃏",slot:"Night",c:6},
+    {id:"h8",nm:"Lights off by 11:30 pm",emo:"😴",slot:"Night",c:0}
+  ],log:{}};
+}
+var S=load(), view=today();
+function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+function doneOn(hid,d){return !!(S.log[d]&&S.log[d][hid]);}
+function setDone(hid,d,on){
+  if(!S.log[d])S.log[d]={};
+  if(on)S.log[d][hid]=1;else delete S.log[d][hid];
+  save();
+}
+function streak(hid){
+  var n=0,d=new Date();
+  if(!doneOn(hid,iso(d)))d.setDate(d.getDate()-1);
+  while(doneOn(hid,iso(d))){n++;d.setDate(d.getDate()-1);}
+  return n;
+}
+function perfectStreak(){
+  var n=0,d=new Date();
+  function perfect(ds){
+    if(!S.habits.length)return false;
+    for(var i=0;i<S.habits.length;i++)if(!doneOn(S.habits[i].id,ds))return false;
+    return true;
+  }
+  if(!perfect(iso(d)))d.setDate(d.getDate()-1);
+  while(perfect(iso(d))){n++;d.setDate(d.getDate()-1);}
+  return n;
+}
+function dayPct(ds){
+  if(!S.habits.length)return 0;
+  var n=0;for(var i=0;i<S.habits.length;i++)if(doneOn(S.habits[i].id,ds))n++;
+  return n/S.habits.length;
+}
+var $=function(id){return document.getElementById(id);};
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");
+  clearTimeout(t._x);t._x=setTimeout(function(){t.classList.remove("on");},1900);}
+function confetti(){
+  var c=$("confx"),x=c.getContext("2d");
+  c.width=innerWidth;c.height=innerHeight;
+  var P=[],cols=["#0ea5e9","#22d3ee","#34d399","#fbbf24","#f472b6","#a78bfa"];
+  for(var i=0;i<90;i++)P.push({x:c.width/2+(Math.random()-.5)*120,y:c.height*.4,
+    vx:(Math.random()-.5)*9,vy:-Math.random()*9-3,g:.32,s:Math.random()*6+3,
+    r:Math.random()*6.28,vr:(Math.random()-.5)*.3,col:cols[i%6]});
+  var f=0;(function tick(){
+    x.clearRect(0,0,c.width,c.height);f++;
+    P.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;
+      x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.col;
+      x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62);x.restore();});
+    if(f<110)requestAnimationFrame(tick);else x.clearRect(0,0,c.width,c.height);
+  })();
+}
+function render(){
+  /* week strip */
+  var w=$("week");w.innerHTML="";
+  for(var i=6;i>=0;i--){
+    (function(i){
+      var d=new Date();d.setDate(d.getDate()-i);var ds=iso(d);
+      var p=dayPct(ds);
+      var el=document.createElement("div");
+      el.className="wd"+(ds===view?" on":"")+(p>=1?" full":"");
+      el.innerHTML='<div class="dn">'+d.toLocaleDateString("en",{weekday:"short"})+'</div>'+
+        '<div class="dd">'+d.getDate()+'</div><div class="bar"><i style="width:'+Math.round(p*100)+'%"></i></div>';
+      el.onclick=function(){view=ds;render();};
+      w.appendChild(el);
+    })(i);
+  }
+  /* slots + habits */
+  var box=$("slots");box.innerHTML="";
+  SLOTS.forEach(function(sl){
+    var hs=S.habits.filter(function(h){return h.slot===sl;});
+    if(!hs.length)return;
+    var h2=document.createElement("div");h2.className="slot";
+    h2.textContent=SLOT_EMO[sl]+" "+sl;box.appendChild(h2);
+    hs.forEach(function(h){
+      var done=doneOn(h.id,view);
+      var el=document.createElement("div");
+      el.className="hab"+(done?" done":"");
+      el.style.setProperty("--hd",COLS[h.c%COLS.length]);
+      el.style.setProperty("--hc",COLS[h.c%COLS.length]+"22");
+      var dots="";
+      for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);
+        dots+='<i class="'+(doneOn(h.id,iso(d))?"y":"")+'"></i>';}
+      el.innerHTML='<span class="emo">'+h.emo+'</span>'+
+        '<div style="flex:1;min-width:0"><div class="nm">'+h.nm+'</div>'+
+        '<div class="mt"><span class="flame">🔥 '+streak(h.id)+'d</span> · '+sl+'</div>'+
+        '<div class="dots">'+dots+'</div></div>'+
+        '<button class="tick" type="button" aria-label="Toggle '+h.nm+'">✓</button>'+
+        '<button class="del" type="button" aria-label="Delete habit">✕</button>';
+      el.querySelector(".tick").onclick=function(){
+        var was=doneOn(h.id,view);
+        setDone(h.id,view,!was);
+        if(!was&&view===today()&&dayPct(today())>=1){confetti();toast("Perfect day! Every habit done 🔥");}
+        render();
+      };
+      el.querySelector(".del").onclick=function(){
+        if(confirm("Delete \""+h.nm+"\" and its history?")){
+          S.habits=S.habits.filter(function(x){return x.id!==h.id;});save();render();
+        }
+      };
+      box.appendChild(el);
+    });
+  });
+  if(!S.habits.length)box.innerHTML='<div class="stat" style="grid-column:1/-1">No habits yet — tap “+ New habit”.</div>';
+  /* ring + stats */
+  var p=dayPct(view), n=0;
+  S.habits.forEach(function(h){if(doneOn(h.id,view))n++;});
+  $("ringpct").textContent=Math.round(p*100)+"%";
+  $("ringfg").style.strokeDashoffset=String(169.6*(1-p));
+  $("ringbox").title=(view===today()?"Today":view)+" — "+Math.round(p*100)+"% done";
+  $("stToday").textContent=n+"/"+S.habits.length;
+  $("stPerfect").textContent=perfectStreak();
+  var sc=0;for(var i=0;i<7;i++){var d=new Date();d.setDate(d.getDate()-i);sc+=dayPct(iso(d));}
+  $("stWeek").textContent=Math.round(sc/7*100)+"%";
+  $("todaybtn").style.display=view===today()?"none":"";
+}
+$("addbtn").onclick=function(){$("addf").classList.toggle("on");
+  if($("addf").classList.contains("on"))$("addf").nm.focus();};
+$("addcancel").onclick=function(){$("addf").classList.remove("on");};
+$("addf").onsubmit=function(e){
+  e.preventDefault();
+  var f=e.target;
+  S.habits.push({id:"h"+Date.now(),nm:f.nm.value.trim(),emo:f.emo.value.trim()||"✅",
+    slot:f.slot.value,c:Math.floor(Math.random()*COLS.length)});
+  save();f.classList.remove("on");f.nm.value="";render();toast("Habit added");
+};
+$("todaybtn").onclick=function(){view=today();render();};
+$("expbtn").onclick=function(){
+  var a=document.createElement("a");
+  a.download="azz-routine-backup.json";
+  a.href="data:application/json,"+encodeURIComponent(JSON.stringify(S));
+  a.click();toast("Backup saved to Downloads");
+};
+$("impbtn").onclick=function(){$("impf").click();};
+$("impf").onchange=function(e){
+  var r=new FileReader();
+  r.onload=function(){
+    try{var s=JSON.parse(r.result);
+      if(s&&s.habits&&s.log){S=s;save();render();toast("Routine restored");}
+      else toast("Bad backup file");
+    }catch(err){toast("Could not read that file");}
+  };
+  r.readAsText(e.target.files[0]);
+};
+render();
+})();
+</script>
+</body>
+</html>

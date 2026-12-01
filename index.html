@@ -79,6 +79,9 @@ header{display:flex;align-items:center;gap:10px;padding:4px 2px 12px}
 .review .rr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;
   border-top:1px dashed var(--line)}
 .review .rr b{color:var(--ink);font-weight:800;display:flex;gap:5px;align-items:center}
+.review .shr{margin-left:auto;border:0;background:rgba(2,132,199,.12);color:#0369a1;border-radius:999px;
+  font:800 10px var(--f);padding:5px 11px;cursor:pointer}
+body.dark .review .shr{background:rgba(56,189,248,.16);color:#7dd3fc}
 /* ---- deen ---- */
 .deen{background:linear-gradient(140deg,#0b2b4d,#0e5e63 68%,#0a7a5c);border-radius:26px;
   padding:15px 15px 14px;margin:0 0 14px;color:#eaf6ff;box-shadow:0 18px 44px rgba(10,37,64,.32)}
@@ -273,6 +276,17 @@ body.dark .cbar{background:rgba(125,211,252,.14)}
     <div class="hijri" id="hijri"></div>
     <div class="moodrow" id="moodrow"></div>
   </div>
+  <div class="hero" id="tips" hidden>
+    <div class="gm">✨ Quick tips</div>
+    <div style="font:600 12.5px var(--f);color:var(--ink2);margin-top:4px">
+      · Long-press a habit card to reorder or edit it<br>
+      · Voice button: say “water done”, “dark mode”, “next prayer”<br>
+      · Deen panel: switch town, masjid times, Asr method<br>
+      · Calendar button cycles week → month → year heatmap<br>
+      · Install puts Azz Routine on your home screen, works offline
+    </div>
+    <button class="btn pri" id="tipok" type="button" style="margin-top:9px">Got it</button>
+  </div>
   <div class="stats">
     <div class="stat"><span class="sic" id="sic1"></span><b id="stToday">0/0</b><span class="sl">today</span></div>
     <div class="stat"><span class="sic" id="sic2"></span><b id="stPerfect">0</b><span class="sl">perfect streak</span></div>
@@ -403,6 +417,7 @@ function load(){
     if(h.t==="count"&&!h.goal)h.goal=5; if(h.t==="count"&&!h.unit)h.unit="×";
   });
   if(!s.cnt)s.cnt={}; if(!s.tas)s.tas={}; if(!s.mood)s.mood={}; if(s.tasProf==null)s.tasProf=0;
+  if(s.seen==null)s.seen=0;
   return s;
 }
 var S=load(), view=today(), calMode=0, filterG="all", notified={}, moveId=null;
@@ -423,6 +438,16 @@ function addCnt(hid,d,n){
   save();
 }
 function byId(hid){for(var i=0;i<S.habits.length;i++)if(S.habits[i].id===hid)return S.habits[i];return null;}
+var editId=null;
+function openEdit(h){
+  editId=h.id;moveId=null;
+  var f=$("addf");
+  f.nm.value=h.nm;f.emo.value=h.emo;f.slot.value=h.slot;f.ty.value=h.t;
+  f.g.value=h.g||"study";f.goal.value=h.goal||4;f.wk.value=String(h.wk);f.rem.value=h.rem||"";
+  f.querySelector('[type=submit]').textContent="Save changes";
+  f.classList.add("on");f.nm.focus();
+  render();
+}
 function moveHab(hid,d){
   var i=S.habits.findIndex(function(x){return x.id===hid;}), j=i+d;
   if(i<0||j<0||j>=S.habits.length)return;
@@ -663,14 +688,53 @@ function renderReview(){
     if(!best||n>best._w7)best=h;
     if(!worst||n<worst._w7)worst=h;
   });
-  var perfect=0;days.forEach(function(ds){if(dayPct(ds)>=1)perfect++;});
+  var perfect=0,checks=0;
+  days.forEach(function(ds){if(dayPct(ds)>=1)perfect++;
+    S.habits.forEach(function(h){if(doneOn(h.id,ds))checks++;});});
   var tas=0;days.forEach(function(ds){if(S.tas[ds])tas+=S.tas[ds].total||0;});
-  $("review").innerHTML='<div class="rt">'+ic("chart")+' Week review</div>'+
+  $("review").innerHTML='<div class="rt">'+ic("chart")+' Week review'+
+    '<button class="shr" id="sharebtn" type="button">Share card</button></div>'+
     '<div class="rr"><span>Completion (7 days)</span><b>'+Math.round(weekScore()*100)+'%</b></div>'+
     '<div class="rr"><span>Perfect days</span><b>'+perfect+'/7</b></div>'+
+    '<div class="rr"><span>Habit checks this week</span><b>'+checks+'</b></div>'+
     (best?'<div class="rr"><span>Strongest habit</span><b>'+best.emo+' '+best._w7+'/7</b></div>':'')+
     (worst&&worst!==best?'<div class="rr"><span>Needs love</span><b>'+worst.emo+' '+worst._w7+'/7</b></div>':'')+
     (tas?'<div class="rr"><span>Tasbih this week</span><b>'+ic("beads")+' '+tas+'</b></div>':'');
+  var sb=$("sharebtn");if(sb)sb.onclick=shareWeek;
+}
+function shareWeek(){
+  var days=[],i;for(i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(iso(d));}
+  var c=document.createElement("canvas");c.width=800;c.height=440;
+  var x=c.getContext("2d");
+  var g=x.createLinearGradient(0,0,800,440);
+  g.addColorStop(0,"#0b2b4d");g.addColorStop(.6,"#0e5e63");g.addColorStop(1,"#0a7a5c");
+  x.fillStyle=g;x.fillRect(0,0,800,440);
+  x.fillStyle="#7dd3fc";x.font="700 20px Nunito, sans-serif";
+  x.fillText("AZZ ROUTINE · WEEK CARD",40,58);
+  x.fillStyle="#fff";x.font="800 44px 'Baloo 2', Nunito, sans-serif";
+  x.fillText(Math.round(weekScore()*100)+"% week score",40,112);
+  var perfect=0,checks=0,tas=0;
+  days.forEach(function(ds){if(dayPct(ds)>=1)perfect++;
+    S.habits.forEach(function(h){if(doneOn(h.id,ds))checks++;});
+    if(S.tas[ds])tas+=S.tas[ds].total||0;});
+  x.font="600 20px Nunito, sans-serif";x.fillStyle="#dbeffe";
+  x.fillText(perfect+" perfect days · "+checks+" habit checks · "+tas+" tasbih",40,150);
+  days.forEach(function(ds,k){
+    var p=dayPct(ds),bx=40+k*104,by=340-p*160;
+    x.fillStyle="rgba(255,255,255,.14)";x.fillRect(bx,180,72,160);
+    x.fillStyle=p>=1?"#34d399":"#38bdf8";x.fillRect(bx,by,72,340-by);
+    x.fillStyle="#bae6fd";x.font="700 15px Nunito, sans-serif";
+    x.fillText(new Date(ds+"T00:00:00").toLocaleDateString("en",{weekday:"short"}),bx+16,368);
+    x.fillStyle="#fff";x.font="800 16px 'Baloo 2', Nunito, sans-serif";
+    x.fillText(Math.round(p*100)+"%",bx+18,by-10);
+  });
+  x.fillStyle="rgba(186,230,253,.75)";x.font="600 15px Nunito, sans-serif";
+  x.fillText("arbazx1407.github.io/azzroutine · "+new Date().toLocaleDateString("en",{day:"numeric",month:"short",year:"numeric"}),40,414);
+  var a=document.createElement("a");
+  a.download="azz-routine-week.png";
+  a.href=c.toDataURL("image/png");
+  a.click();
+  toast("Week card saved to Downloads");
 }
 function renderCal(){
   var w=$("week");w.innerHTML="";
@@ -795,9 +859,11 @@ function render(){
         var mv=document.createElement("div");mv.className="mvbox";
         mv.innerHTML='<button class="mvi" type="button" data-d="-1" aria-label="Move up">↑</button>'+
           '<button class="mvi" type="button" data-d="1" aria-label="Move down">↓</button>'+
+          '<button class="mvi" type="button" data-e="1" aria-label="Edit habit">✎</button>'+
           '<button class="mvi ok" type="button" aria-label="Done moving">✓</button>';
         mv.querySelector('[data-d="-1"]').onclick=function(){moveHab(h.id,-1);};
         mv.querySelector('[data-d="1"]').onclick=function(){moveHab(h.id,1);};
+        mv.querySelector('[data-e="1"]').onclick=function(){openEdit(h);};
         mv.querySelector(".ok").onclick=function(){moveId=null;render();};
         el.appendChild(mv);
       } else {
@@ -941,12 +1007,28 @@ $("instbtn").onclick=function(){
 };
 $("addbtn").onclick=function(){$("addf").classList.toggle("on");
   if($("addf").classList.contains("on"))$("addf").nm.focus();};
-$("addcancel").onclick=function(){$("addf").classList.remove("on");};
+$("addcancel").onclick=function(){
+  $("addf").classList.remove("on");
+  if(editId){editId=null;$("addf").querySelector('[type=submit]').textContent="Add habit";}
+};
 $("addf").onsubmit=function(e){
   e.preventDefault();
   var f=e.target, rem=f.rem.value||"", ty=f.ty.value;
   if(rem&&"Notification" in window&&Notification.permission==="default"){
     Notification.requestPermission();
+  }
+  if(editId){
+    var h=byId(editId);
+    if(h){
+      h.nm=f.nm.value.trim()||h.nm;h.emo=f.emo.value.trim()||h.emo;h.slot=f.slot.value;
+      h.wk=parseInt(f.wk.value,10)||7;h.rem=rem;h.t=ty;h.g=f.g.value;
+      if(ty==="count"){h.goal=Math.max(1,parseInt(f.goal.value,10)||5);if(!h.unit)h.unit="×";}
+      else{h.goal=undefined;h.unit=undefined;}
+    }
+    editId=null;
+    f.querySelector('[type=submit]').textContent="Add habit";
+    save();f.classList.remove("on");render();toast("Habit updated");
+    return;
   }
   S.habits.push({id:"h"+Date.now(),nm:f.nm.value.trim(),emo:f.emo.value.trim()||"✅",
     slot:f.slot.value,wk:parseInt(f.wk.value,10)||7,rem:rem,t:ty,g:f.g.value,
@@ -1012,6 +1094,8 @@ function setStatIcons(){
 }
 setStatIcons();
 updateGreet();
+if(!S.seen)$("tips").hidden=false;
+$("tipok").onclick=function(){S.seen=1;save();$("tips").hidden=true;};
 })();
 
 </script>

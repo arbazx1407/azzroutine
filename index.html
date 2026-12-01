@@ -211,6 +211,25 @@ body.dark .qay .no{color:var(--gd2)}
 .hg.o{background:var(--line);color:var(--mut)}
 body.dark .hg.s{color:#34d399}body.dark .hg.h{color:var(--gd2)}body.dark .hg.d{color:#f87171}
 .qnb:disabled{opacity:.35;pointer-events:none}
+/* ---- badges & monthly report ---- */
+.wtog+.wtog{margin-left:0}
+.bshelf{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none}
+.bshelf::-webkit-scrollbar{display:none}
+.bchip{flex:none;display:flex;align-items:center;gap:6px;background:var(--card);
+  border:1px solid rgba(201,162,39,.5);border-radius:999px;padding:6px 12px;
+  font:800 10.5px var(--f);color:var(--ink2);box-shadow:var(--sh2)}
+.bchip .be{font-size:13px}
+.bchip .bt{color:#a1791c}
+body.dark .bchip .bt{color:var(--gd2)}
+.repnav{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  grid-column:1/-1;margin:0 0 4px}
+.repnav .rm{font:800 13.5px var(--f);color:var(--ink)}
+.shins{grid-column:1/-1;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:9px 12px;font:700 11.5px var(--f);color:var(--ink2);margin:0 0 6px}
+.shbadges{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 8px}
+.bprog{grid-column:1/-1;height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:-2px 0 8px}
+.bprog i{display:block;height:100%;background:linear-gradient(90deg,#c9a227,#e6c76a)}
 /* ---- calendar ---- */
 .whead{display:flex;align-items:center;gap:8px;margin:0 0 7px}
 .whead .wt{font:800 11px var(--f);color:var(--mut);letter-spacing:.16em;text-transform:uppercase}
@@ -468,7 +487,9 @@ body.boot .hab{animation:rise .4s both}
     <div class="qlist" id="hlist"><div class="qload">14 kitab · 42,905 hadeesein — Kutub-e-Sittah (Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasai, Ibn Majah) + Muwatta Malik + Riyad-us-Saliheen + Hisn al-Muslim waghera. Arabic + Roman Urdu. Jo kitab kholo wahi download hoti hai (ek baar), phir offline.<br><br><button class="qnb" id="hloadbtn" type="button">⬇ Load Hadees</button></div></div>
     <div class="qnav"><button class="qnb" id="hprev" type="button" hidden>← Prev</button><span id="hmeta"></span><button class="qnb" id="hnext" type="button" hidden>Next →</button></div>
   </div>
+  <div class="bshelf" id="bshelf" hidden></div>
   <div class="whead"><span class="wt" id="wtitle">This week</span>
+    <button class="wtog" id="repbtn" type="button">📊 report</button>
     <button class="wtog" id="wtog" type="button">month view</button></div>
   <div class="yscroll">
     <div class="ylabs" id="ylabs" hidden></div>
@@ -674,6 +695,7 @@ function openSheet(h){
     '<div class="shs"><b>'+bestStreak(h.id)+'</b><span>best ever</span></div>'+
     '<div class="shs"><b>'+Math.round(strength(h.id)*100)+'%</b><span>strength</span></div>'+
     '<div class="shwk">This week '+n7+'/'+h.wk+' · '+(h.t==="count"?h.goal+" "+h.unit+"/day":("daily tick"))+'</div>'+
+    '<div class="shbadges">'+badgeChips(h.id)+'</div>'+nextProg(h.id)+
     '<div class="shact"><button class="btn" id="sharch" type="button">'+(h.arch?"Restore":"Archive")+'</button>'+
     '<button class="btn" id="shdel" type="button">Delete</button></div>';
   $("sharch").onclick=function(){
@@ -1197,6 +1219,141 @@ $("hback").onclick=function(){
 };
 $("hprev").onclick=function(){hStepSec(-1);};
 $("hnext").onclick=function(){hStepSec(1);};
+/* ---- milestone badges + monthly report (v24) ---- */
+var MILES=[{d:7,l:"Week Warrior",e:"🥉"},{d:30,l:"Month Master",e:"🥈"},
+           {d:100,l:"Century Club",e:"🥇"},{d:365,l:"Year Legend",e:"💎"}];
+var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function p2(n){return (n<10?"0":"")+n;}
+function badgeChips(hid){
+  var b=bestStreak(hid),h="";
+  MILES.forEach(function(m){
+    if(b>=m.d)h+='<span class="bchip"><span class="bt">'+m.e+' '+m.d+'d</span>'+m.l+'</span>';
+  });
+  if(!h)h='<span class="shins" style="margin:0">No badge yet — 7-day streak = first 🥉</span>';
+  return h;
+}
+function nextProg(hid){
+  var b=bestStreak(hid);
+  for(var i=0;i<MILES.length;i++){
+    if(b<MILES[i].d){
+      var pct=Math.min(100,Math.round(b/MILES[i].d*100));
+      return '<div class="bprog" title="'+b+"/"+MILES[i].d+' days"><i style="width:'+pct+'%"></i></div>';
+    }
+  }
+  return "";
+}
+function renderBadges(){
+  var el=$("bshelf");if(!el)return;
+  var h="",any=false;
+  S.habits.forEach(function(hb){
+    var b=bestStreak(hb.id);
+    MILES.forEach(function(m){
+      if(b>=m.d){
+        any=true;
+        var nm=String(hb.nm).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+        if(nm.length>18)nm=nm.slice(0,18)+"…";
+        h+='<span class="bchip"><span class="be">'+hb.emo+'</span><span class="bt">'+m.e+' '+m.d+'d</span>'+nm+'</span>';
+      }
+    });
+  });
+  el.innerHTML=h;el.hidden=!any;
+}
+function monthStats(y,m){
+  var dim=new Date(y,m+1,0).getDate(),todayS=iso(new Date());
+  var checks=0,active=0,perfect=0,tas=0,dow=[0,0,0,0,0,0,0],perHab={},days=0;
+  for(var i=1;i<=dim;i++){
+    var ds=y+"-"+p2(m+1)+"-"+p2(i);
+    if(ds>todayS)break;
+    days++;
+    var dayAny=false;
+    S.habits.forEach(function(hb){
+      if(doneOn(hb.id,ds)){
+        checks++;dayAny=true;
+        perHab[hb.id]=(perHab[hb.id]||0)+1;
+        dow[new Date(ds+"T00:00:00").getDay()]++;
+      }
+    });
+    if(dayAny)active++;
+    if(dayPct(ds)>=1)perfect++;
+    if(S.tas[ds])tas+=S.tas[ds].total||0;
+  }
+  var bh=null,bn=0;
+  Object.keys(perHab).forEach(function(id){
+    if(perHab[id]>bn){bn=perHab[id];bh=byId(id);}
+  });
+  var bd=0,bdN=-1,wd=0,wdN=1e9;
+  for(i=0;i<7;i++){
+    if(dow[i]>bdN){bdN=dow[i];bd=i;}
+    if(dow[i]<wdN){wdN=dow[i];wd=i;}
+  }
+  return {y:y,m:m,days:days,checks:checks,active:active,perfect:perfect,tas:tas,
+          dow:dow,bh:bh,bn:bn,bd:bd,bdN:bdN,wd:wd,wdN:wdN};
+}
+var repM=null;
+function openReport(){
+  var n=new Date();
+  if(!repM)repM=new Date(n.getFullYear(),n.getMonth(),1);
+  renderReport();
+  $("sheet").hidden=false;$("sheetbg").hidden=false;
+}
+function renderReport(){
+  var st=monthStats(repM.getFullYear(),repM.getMonth());
+  var mname=repM.toLocaleDateString("en",{month:"long",year:"numeric"});
+  var n=new Date();
+  $("shtitle").textContent="📊 Monthly report";
+  $("shgrid").innerHTML=
+    '<div class="repnav"><button class="qnb" id="reppv" type="button">‹ Prev</button>'+
+    '<span class="rm">'+mname+'</span><button class="qnb" id="repnx" type="button">Next ›</button></div>'+
+    '<div class="shins">🏆 Best habit: '+(st.bh?st.bh.emo+" "+String(st.bh.nm).replace(/</g,"&lt;")+" — "+st.bn+" checks":"No data yet")+'</div>'+
+    '<div class="shins">📅 Best day: '+DN[st.bd]+' ('+st.bdN+') · Slow day: '+DN[st.wd]+' ('+st.wdN+')</div>'+
+    '<div class="shins">✅ '+st.active+'/'+st.days+' active days · '+st.perfect+' perfect days</div>';
+  $("shstats").innerHTML=
+    '<div class="shs"><b>'+st.checks+'</b><span>checks</span></div>'+
+    '<div class="shs"><b>'+st.perfect+'</b><span>perfect</span></div>'+
+    '<div class="shs"><b>'+st.active+'</b><span>active days</span></div>'+
+    '<div class="shs"><b>'+st.tas+'</b><span>dhikr</span></div>'+
+    '<div class="shact" style="grid-column:1/-1"><button class="btn pri" id="repshr" type="button">Share PNG</button></div>';
+  $("reppv").onclick=function(){repM=new Date(repM.getFullYear(),repM.getMonth()-1,1);renderReport();};
+  var nx=$("repnx");
+  nx.disabled=(repM.getFullYear()===n.getFullYear()&&repM.getMonth()>=n.getMonth());
+  nx.onclick=function(){repM=new Date(repM.getFullYear(),repM.getMonth()+1,1);renderReport();};
+  $("repshr").onclick=function(){shareReport(st);};
+}
+function shareReport(st){
+  var mname=new Date(st.y,st.m,1).toLocaleDateString("en",{month:"long",year:"numeric"});
+  var c=document.createElement("canvas");c.width=800;c.height=500;
+  var x=c.getContext("2d");
+  var g=x.createLinearGradient(0,0,800,500);
+  g.addColorStop(0,"#04241b");g.addColorStop(.6,"#0a3d2e");g.addColorStop(1,"#10543c");
+  x.fillStyle=g;x.fillRect(0,0,800,500);
+  x.fillStyle="#e6c76a";x.font="700 20px Nunito, sans-serif";
+  x.fillText("AZZ ROUTINE · MONTH REPORT",40,58);
+  x.fillStyle="#fff";x.font="800 42px 'Baloo 2', Nunito, sans-serif";
+  x.fillText(mname,40,110);
+  x.font="600 20px Nunito, sans-serif";x.fillStyle="#dbeffe";
+  x.fillText(st.checks+" checks · "+st.perfect+" perfect · "+st.active+" active · "+st.tas+" dhikr",40,146);
+  x.fillStyle="#e6c76a";x.font="700 18px Nunito, sans-serif";
+  x.fillText("BEST HABIT: "+(st.bh?st.bh.nm+" ("+st.bn+")":"—"),40,182);
+  x.fillText("BEST DAY: "+DN[st.bd]+"  ·  SLOW DAY: "+DN[st.wd],40,210);
+  var mx=Math.max(1,st.bdN);
+  for(var i=0;i<7;i++){
+    var bh2=Math.round(st.dow[i]/mx*150),bx=40+i*106;
+    x.fillStyle="rgba(255,255,255,.12)";x.fillRect(bx,250,84,180);
+    x.fillStyle=(i===st.bd)?"#34d399":"#e6c76a";x.fillRect(bx,430-bh2,84,bh2);
+    x.fillStyle="#d8ecd9";x.font="700 15px Nunito, sans-serif";
+    x.fillText(DN[i],bx+26,456);
+    x.fillStyle="#fff";x.font="800 15px Nunito, sans-serif";
+    x.fillText(String(st.dow[i]),bx+32,430-bh2-8);
+  }
+  x.fillStyle="rgba(186,230,253,.75)";x.font="600 15px Nunito, sans-serif";
+  x.fillText("arbazx1407.github.io/azzroutine · "+new Date().toLocaleDateString("en",{day:"numeric",month:"short",year:"numeric"}),40,486);
+  var a=document.createElement("a");
+  a.download="azz-report-"+st.y+"-"+p2(st.m+1)+".png";
+  a.href=c.toDataURL("image/png");
+  a.click();
+  toast("Report card saved to Downloads");
+}
+$("repbtn").onclick=openReport;
 /* ---- weekday schedule picker ---- */
 var DAYL=["S","M","T","W","T","F","S"];
 (function(){
@@ -1429,7 +1586,7 @@ function renderCal(){
   }
 }
 function render(){
-  renderDeen(); renderTas(); renderCal(); renderChips(); renderReview(); renderMood();
+  renderDeen(); renderTas(); renderCal(); renderChips(); renderReview(); renderMood(); renderBadges();
   var box=$("slots");box.innerHTML="";
   SLOTS.forEach(function(sl){
     var hs=S.habits.filter(function(h){
@@ -1479,6 +1636,18 @@ function render(){
         setDone(h.id,view,!was);
         buzz(was?8:14);blip(was?520:880);
         if(!was&&view===today()&&dayPct(today())>=1){confetti();blip(880,.09);setTimeout(function(){blip(1100,.09);},100);setTimeout(function(){blip(1320,.14);},200);toast("Perfect day! Every habit done 🔥");}
+        if(!was){
+          var stq=streak(h.id);
+          for(var mi=0;mi<MILES.length;mi++){
+            if(stq===MILES[mi].d){
+              confetti();buzz([40,40,40]);blip(990,.1);
+              setTimeout(function(){blip(1320,.14);},120);
+              setTimeout(function(){blip(1560,.16);},240);
+              toast(MILES[mi].e+" "+MILES[mi].d+"-DAY BADGE — "+MILES[mi].l+"!");
+              break;
+            }
+          }
+        }
         render();
       };
       var pl=el.querySelector(".plus");

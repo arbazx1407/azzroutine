@@ -49,9 +49,15 @@ setTimeout(()=>{
     console.log("quran btns: survived");
     click(q("#tasfsbtn")); console.log("fs open:", !q("#tasfs").hidden);
     click(q("#fsclose")); console.log("fs closed:", q("#tasfs").hidden);
-    // history sheet
+    // history sheet + badges
     click(q(".hab .nm")); console.log("sheet open:", !q("#sheet").hidden);
+    console.log("sheet badges:", q("#shstats").innerHTML.indexOf("bprog")>=0 || q("#shstats").innerHTML.indexOf("bchip")>=0);
     click(q("#shclose")); console.log("sheet closed:", q("#sheet").hidden);
+    // monthly report
+    click(q("#repbtn")); console.log("report open:", !q("#sheet").hidden && q("#shgrid").innerHTML.indexOf("repnav")>=0);
+    click(q("#reppv")); console.log("report prev:", q("#shgrid").innerHTML.indexOf("rm")>=0);
+    click(q("#sheetbg")); console.log("report closed:", q("#sheet").hidden);
+    console.log("bshelf:", !!q("#bshelf"), "hidden:", q("#bshelf")?q("#bshelf").hidden:"?");
     // add form open
     click(q("#addbtn")); console.log("form open:", q("#addf").className.includes("on"));
     click(q("#addcancel"));

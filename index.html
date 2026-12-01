@@ -445,14 +445,14 @@ function sunPos(jd){
 function prayerTimes(date){
   var tz=-new Date().getTimezoneOffset()/60;
   var jd=julian(date.getFullYear(),date.getMonth()+1,date.getDate())-LNG/(15*24);
-  var sp=sunPos(jd+0.5-tz/24);
+  var sp=sunPos(jd+0.5);
   var dhuhr=fixH(12+tz-LNG/15-sp.eqt);
   function angleT(ang){
     var v=(-sinD(ang)-sinD(sp.decl)*sinD(LAT))/(cosD(sp.decl)*cosD(LAT));
     if(v>1||v<-1)return 0;
     return acosD(v)/15;
   }
-  var asrAlt=-atan2D(1,ASRF+tanD(Math.abs(LAT-sp.decl)));  /* -acot(factor+tan|lat-decl|) */
+  var asrAlt=atan2D(1,ASRF+tanD(Math.abs(LAT-sp.decl)));   /* +acot = sun altitude above horizon at Asr */
   function asrT(){
     var v=(sinD(asrAlt)-sinD(sp.decl)*sinD(LAT))/(cosD(sp.decl)*cosD(LAT));
     if(v>1||v<-1)return 0;

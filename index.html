@@ -173,6 +173,9 @@ body.dark .review .shr{background:rgba(230,199,106,.16);color:var(--gd2)}
 .qaod .ar,.qay .ar{font-family:var(--f);direction:rtl;text-align:right;color:var(--ink)}
 .qaod .ar{font-size:19px;line-height:1.95}
 .qaod .ur,.qay .ur{font-family:var(--f);direction:rtl;text-align:right;color:var(--ink2)}
+.qaod .ur.ltr,.qay .ur.ltr{direction:ltr;text-align:left;font-weight:600;line-height:1.75}
+.qay .ur.ltr{font-size:14px}
+.qtog{padding:5px 10px;font-size:11px}
 .qaod .ur{font-size:14px;line-height:1.85;margin-top:4px}
 .qaod .ref{font:800 10px var(--f);color:#a1791c;letter-spacing:.06em;margin-top:6px}
 body.dark .qaod .ref{color:var(--gd2)}
@@ -433,10 +436,11 @@ body.boot .hab{animation:rise .4s both}
   </div>
   <div class="qbox" id="qbox">
     <div class="qhead"><span class="qt">📖 Quran Kareem</span>
+      <button class="qnb qtog" id="qtog" type="button" title="Translation script toggle">اردو ⇄</button>
       <select id="qsel" class="qsel" title="Choose surah"><option value="1">Load Quran first ↓</option></select>
     </div>
     <div class="qaod" id="qaod"><div class="qload" style="padding:6px">Ayah of the day appears after loading</div></div>
-    <div class="qlist" id="qlist"><div class="qload">Poori Quran (114 surah · 6,236 aayat · Urdu tarjuma) ek baar download hoti hai — 2.8 MB — phir hamesha offline.<br><br><button class="qnb" id="qloadbtn" type="button">⬇ Load Quran</button></div></div>
+    <div class="qlist" id="qlist"><div class="qload">Poori Quran (114 surah · 6,236 aayat · Roman Urdu tarjuma) ek baar download hoti hai — 2.4 MB — phir hamesha offline.<br><br><button class="qnb" id="qloadbtn" type="button">⬇ Load Quran</button></div></div>
     <div class="qnav"><button class="qnb" id="qprev" type="button">← Prev</button><span id="qmeta"></span><button class="qnb" id="qnext" type="button">Next →</button></div>
   </div>
   <div class="whead"><span class="wt" id="wtitle">This week</span>
@@ -589,6 +593,7 @@ function load(){
   if(!s.cnt)s.cnt={}; if(!s.tas)s.tas={}; if(!s.mood)s.mood={}; if(s.tasProf==null)s.tasProf=0;
   if(!s.tasC)s.tasC=[]; if(!s.tasAll)s.tasAll={};
   if(s.qur==null)s.qur=1;
+  if(s.qtr==null)s.qtr="ru";
   if(s.seen==null)s.seen=0;
   return s;
 }
@@ -956,11 +961,26 @@ $("fsadd").onclick=function(){
 };
 setProfLabel();
 /* ---- Quran reader logic ---- */
-var QD=null, QCUR=1;
+var QD=null, QCUR=1, QUR=null;
+function qTr(s,i){
+  if(S.qtr==="ur"&&QUR&&QUR[s.n-1])return {t:QUR[s.n-1][i],l:0};
+  return {t:s.ay[i][1],l:1};
+}
+function qTogLabel(){
+  var b=$("qtog");if(b)b.textContent=(S.qtr==="ru")?"اردو ⇄":"Roman ⇄";
+}
+function qUrLoad(cb){
+  if(!window.fetch){S.qtr="ru";save();qTogLabel();return;}
+  $("qtog").textContent="…";
+  fetch("quran-data-ur.json").then(function(r){
+    if(!r.ok)throw new Error("http");
+    return r.json();
+  }).then(function(d){QUR=d.s;cb();}).catch(function(){S.qtr="ru";save();qTogLabel();});
+}
 function qLoad(cb){
   if(QD){cb();return;}
   if(!window.fetch){$("qlist").innerHTML='<div class="qload">Browser too old for Quran download.</div>';return;}
-  $("qlist").innerHTML='<div class="qload">Downloading Quran… (2.8 MB, once only)</div>';
+  $("qlist").innerHTML='<div class="qload">Downloading Quran… (2.4 MB, once only)</div>';
   fetch("quran-data.json").then(function(r){
     if(!r.ok)throw new Error("http "+r.status);
     return r.json();
@@ -986,7 +1006,8 @@ function qRender(n){
   QCUR=n;S.qur=n;save();
   var x=QD.s[n-1], h='<div class="qsur"><div class="an">'+x.an+'</div><div class="en">'+x.en+' · '+x.ay.length+' aayat</div></div>';
   for(var i=0;i<x.ay.length;i++){
-    h+='<div class="qay"><span class="no">'+(i+1)+'</span><div class="ar">'+x.ay[i][0]+'</div><div class="ur">'+x.ay[i][1]+'</div></div>';
+    var tr=qTr(x,i);
+    h+='<div class="qay"><span class="no">'+(i+1)+'</span><div class="ar">'+x.ay[i][0]+'</div><div class="ur'+(tr.l?" ltr":"")+'">'+tr.t+'</div></div>';
   }
   $("qlist").innerHTML=h;
   $("qmeta").textContent="Surah "+n+" / 114";
@@ -1004,10 +1025,18 @@ function qAod(){
     if(idx<acc+L){su=QD.s[i];ai=idx-acc;break;}
     acc+=L;
   }
-  var p=su.ay[ai];
-  $("qaod").innerHTML='<div class="ar">'+p[0]+'</div><div class="ur">'+p[1]+'</div>'+
+  var p=su.ay[ai], tr=qTr(su,ai);
+  $("qaod").innerHTML='<div class="ar">'+p[0]+'</div><div class="ur'+(tr.l?" ltr":"")+'">'+tr.t+'</div>'+
     '<div class="ref">AYAH OF THE DAY · '+su.en+' '+su.n+':'+(ai+1)+'</div>';
 }
+$("qtog").onclick=function(){
+  if(!QD){qLoad(function(){qRender(S.qur||1);qAod();});return;}
+  if(S.qtr==="ru"){
+    S.qtr="ur";save();
+    if(QUR){qRender(QCUR);qAod();qTogLabel();}
+    else qUrLoad(function(){qRender(QCUR);qAod();qTogLabel();});
+  }else{S.qtr="ru";save();qRender(QCUR);qAod();qTogLabel();}
+};
 $("qloadbtn").onclick=function(){
   qLoad(function(){qRender(S.qur||1);qAod();});
 };
@@ -1016,6 +1045,7 @@ $("qsel").onchange=function(){
 };
 $("qprev").onclick=function(){qLoad(function(){qRender(QCUR-1);});};
 $("qnext").onclick=function(){qLoad(function(){qRender(QCUR+1);});};
+qTogLabel();
 /* ---- weekday schedule picker ---- */
 var DAYL=["S","M","T","W","T","F","S"];
 (function(){
@@ -1531,7 +1561,7 @@ $("impf").onchange=function(e){
       if(s&&s.habits&&s.log){S=s;
         S.habits.forEach(function(h){if(h.wk==null)h.wk=7;if(h.rem==null)h.rem="";if(!h.t)h.t="check";if(!h.g)h.g=DEFG[h.id]||"study";});
         if(!s.cnt)S.cnt={}; if(!s.tas)S.tas={}; if(!s.mood)S.mood={}; if(S.tasProf==null)S.tasProf=0;
-        if(!S.tasC)S.tasC=[]; if(!S.tasAll)S.tasAll={}; if(S.qur==null)S.qur=1;
+        if(!S.tasC)S.tasC=[]; if(!S.tasAll)S.tasAll={}; if(S.qur==null)S.qur=1; if(S.qtr==null)S.qtr="ru";
         save();render();toast("Routine restored");}
       else toast("Bad backup file");
     }catch(err){toast("Could not read that file");}

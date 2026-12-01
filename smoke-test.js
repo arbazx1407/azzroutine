@@ -53,6 +53,9 @@ setTimeout(()=>{
     click(q(".hab .nm")); console.log("sheet open:", !q("#sheet").hidden);
     console.log("sheet badges:", q("#shstats").innerHTML.indexOf("bprog")>=0 || q("#shstats").innerHTML.indexOf("bchip")>=0);
     click(q("#shclose")); console.log("sheet closed:", q("#sheet").hidden);
+    // storage manager
+    click(q("#stbtn")); console.log("storage open:", !q("#sheet").hidden, q("#shgrid").textContent.indexOf("Measuring")>=0);
+    click(q("#shclose")); console.log("storage closed:", q("#sheet").hidden);
     // monthly report
     click(q("#repbtn")); console.log("report open:", !q("#sheet").hidden && q("#shgrid").innerHTML.indexOf("repnav")>=0);
     click(q("#reppv")); console.log("report prev:", q("#shgrid").innerHTML.indexOf("rm")>=0);

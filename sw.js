@@ -1,5 +1,5 @@
 /* Azz Routine offline service worker — cache-first with background refresh */
-var C = "azzroutine-v18c";
+var C = "azzroutine-v19";
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(C).then(function (c) {
     return c.addAll(["./", "index.html", "manifest.webmanifest", "icon-192.png"]);
@@ -13,6 +13,18 @@ self.addEventListener("activate", function (e) {
 });
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
+  if (e.request.mode === "navigate") {
+    /* network-first for pages: never serve a stale broken shell */
+    e.respondWith(
+      fetch(e.request).then(function (r) {
+        if (r && r.ok) caches.open(C).then(function (c) { c.put(e.request, r.clone()); });
+        return r;
+      }).catch(function () {
+        return caches.match(e.request).then(function (h) { return h || caches.match("index.html"); });
+      })
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then(function (hit) {
       if (hit) {

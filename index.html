@@ -475,6 +475,7 @@ body.boot .hab{animation:rise .4s both}
 
 (function(){
 "use strict";
+var $=function(id){return document.getElementById(id);};
 var KEY="azzroutine_v2";
 var COLS=["#0ea5e9","#059669","#b45309","#7c3aed","#e11d48","#0d9488"];
 var SLOTS=["Morning","Afternoon","Evening","Night"];
@@ -627,7 +628,8 @@ function openEdit(h){
   f.g.value=h.g||"study";f.goal.value=h.goal||4;f.wk.value=String(h.wk);f.rem.value=h.rem||"";
   setFormDays(h.days);
   f.querySelector('[type=submit]').textContent="Save changes";
-  f.classList.add("on");f.nm.focus();
+  f.classList.add("on");
+  var nf2=f.querySelector('[name=nm]');if(nf2)nf2.focus();
   render();
 }
 function moveHab(hid,d){
@@ -686,7 +688,6 @@ function weekScore(){
   });
   return tot/hs.length;
 }
-var $=function(id){return document.getElementById(id);};
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");
   clearTimeout(t._x);t._x=setTimeout(function(){t.classList.remove("on");},2100);}
 function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
@@ -1382,7 +1383,8 @@ $("instbtn").onclick=function(){
   DEF_INSTALL.userChoice.then(function(){DEF_INSTALL=null;$("instbtn").hidden=true;});
 };
 $("addbtn").onclick=function(){$("addf").classList.toggle("on");
-  if($("addf").classList.contains("on")){if(!editId)setFormDays(null);$("addf").nm.focus();}};
+  if($("addf").classList.contains("on")){if(!editId)setFormDays(null);
+    var nf=$("addf").querySelector('[name=nm]');if(nf)nf.focus();}};
 $("addcancel").onclick=function(){
   $("addf").classList.remove("on");
   if(editId){editId=null;$("addf").querySelector('[type=submit]').textContent="Add habit";}

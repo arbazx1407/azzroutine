@@ -552,7 +552,7 @@ function load(){
   return s;
 }
 var S=load(), view=today(), calMode=0, filterG="all", notified={}, moveId=null;
-function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){/* sandbox/privacy mode: keep in memory */}}
 function doneOn(hid,d){return !!(S.log[d]&&S.log[d][hid]);}
 function setDone(hid,d,on){
   if(!S.log[d])S.log[d]={};

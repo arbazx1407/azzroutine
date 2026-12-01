@@ -1,0 +1,15 @@
+{
+  "name": "Azz Routine — daily habit deck",
+  "short_name": "Azz Routine",
+  "description": "Offline habit tracker with Deen panel: prayer times, tasbih, streaks, year heatmap and voice commands.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef6fb",
+  "theme_color": "#eef6fb",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

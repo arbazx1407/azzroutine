@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#eef6fb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Azz Routine — daily habit deck</title>
 <style>
 :root{
@@ -39,6 +41,14 @@ header{display:flex;align-items:center;gap:14px;padding:6px 2px 10px}
 .deen{background:linear-gradient(140deg,rgba(10,37,64,.94),rgba(21,94,117,.9));border-radius:20px;
   padding:14px 16px;margin:0 0 14px;color:#eaf6ff;box-shadow:0 16px 40px rgba(10,37,64,.28)}
 .deen .dt{font:800 12px var(--f);letter-spacing:.16em;text-transform:uppercase;color:#7dd3fc;margin:0 0 8px}
+.deen .dhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.asrtog{font:800 10.5px var(--f);letter-spacing:.05em;text-transform:uppercase;color:#04121f;
+  background:rgba(125,211,252,.85);border:0;border-radius:999px;padding:6px 12px;cursor:pointer;min-height:30px}
+.moodrow{display:flex;gap:8px;margin:-4px 0 12px}
+.mood{font-size:20px;line-height:1;background:var(--glass);border:1px solid var(--line);border-radius:12px;
+  padding:6px 10px;cursor:pointer;transition:transform .12s}
+.mood:active{transform:scale(.9)}
+.mood.on{outline:2px solid var(--cy);background:var(--glass2)}
 .ptgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 10px}
 .pt{background:rgba(255,255,255,.08);border:1px solid rgba(125,211,252,.25);border-radius:12px;
   padding:7px 2px;text-align:center}
@@ -202,6 +212,7 @@ body.dark .whead .wtog{color:#7dd3fc;background:rgba(56,189,248,.14);border-colo
     </div>
   </header>
   <div class="hijri" id="hijri"></div>
+  <div class="moodrow" id="moodrow"></div>
   <div class="stats">
     <div class="stat"><b id="stToday">0/0</b><span>today</span></div>
     <div class="stat"><b id="stPerfect">0</b><span>perfect streak</span></div>
@@ -210,7 +221,7 @@ body.dark .whead .wtog{color:#7dd3fc;background:rgba(56,189,248,.14);border-colo
   </div>
   <div class="review" id="review"></div>
   <div class="deen" id="deen">
-    <div class="dt">🕌 Deen panel · Bhilwara</div>
+    <div class="dt dhead">🕌 Deen panel · Bhilwara<button class="asrtog" id="asrbtn" type="button" title="Asr calculation: Standard (Shafi'i) or Hanafi">Asr: Standard</button></div>
     <div class="ptgrid" id="ptgrid"></div>
     <div class="deenrow">
       <span class="nextline" id="nextline"></span>
@@ -260,6 +271,7 @@ body.dark .whead .wtog{color:#7dd3fc;background:rgba(56,189,248,.14);border-colo
   <button class="btn pri" id="addbtn" type="button">+ New habit</button>
   <button class="btn" id="todaybtn" type="button">Jump to today</button>
   <button class="btn" id="micbtn" type="button" title="Voice commands: say e.g. 'water done', 'quran plus two', 'dark mode', 'next prayer', 'tasbih reset'">🎙️ Voice</button>
+  <button class="btn" id="instbtn" type="button" hidden>⬇️ Install app</button>
   <button class="btn" id="expbtn" type="button">Backup</button>
   <button class="btn" id="impbtn" type="button">Restore</button>
   <input type="file" id="impf" accept="application/json" hidden>
@@ -276,6 +288,7 @@ var SLOT_EMO={Morning:"🌅",Afternoon:"☀️",Evening:"🌇",Night:"🌙"};
 var GROUPS=[{k:"all",l:"All"},{k:"deen",l:"🕌 Deen"},{k:"study",l:"📚 Study"},{k:"health",l:"💪 Health"}];
 var DEFG={h1:"deen",h2:"deen",h9:"deen",h3:"study",h4:"study",h5:"study",h7:"study",h6:"health",h8:"health",h10:"health"};
 var LAT=25.3468, LNG=74.6412;               /* Bhilwara, Rajasthan */
+var ASRF=(function(){try{return localStorage.getItem("azz_asr")==="hanafi"?2:1;}catch(e){return 1;}})();
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function today(){return iso(new Date());}
 function load(){
@@ -299,7 +312,7 @@ function load(){
     if(h.wk==null)h.wk=7; if(h.rem==null)h.rem=""; if(!h.t)h.t="check"; if(!h.g)h.g=DEFG[h.id]||"study";
     if(h.t==="count"&&!h.goal)h.goal=5; if(h.t==="count"&&!h.unit)h.unit="×";
   });
-  if(!s.cnt)s.cnt={}; if(!s.tas)s.tas={};
+  if(!s.cnt)s.cnt={}; if(!s.tas)s.tas={}; if(!s.mood)s.mood={};
   return s;
 }
 var S=load(), view=today(), calMode=0, filterG="all", notified={};
@@ -405,7 +418,7 @@ function prayerTimes(date){
     if(v>1||v<-1)return 0;
     return acosD(v)/15;
   }
-  var asrAlt=-atan2D(1,1+tanD(Math.abs(LAT-sp.decl)));  /* -acot(1+tan|lat-decl|) */
+  var asrAlt=-atan2D(1,ASRF+tanD(Math.abs(LAT-sp.decl)));  /* -acot(factor+tan|lat-decl|) */
   function asrT(){
     var v=(sinD(asrAlt)-sinD(sp.decl)*sinD(LAT))/(cosD(sp.decl)*cosD(LAT));
     if(v>1||v<-1)return 0;
@@ -488,6 +501,21 @@ $("tasreset").onclick=function(){
   var st=tasState(); st.i=0; st.c=0; save(); renderTas(); toast("Tasbih sequence reset");
 };
 /* ================= calendar + habits ================= */
+var MOODS=["😄","🙂","😐","😫","🤒"];
+function renderMood(){
+  var r=$("moodrow");r.innerHTML="";
+  var cur=(S.mood&&S.mood[view])||"";
+  MOODS.forEach(function(m){
+    var b=document.createElement("button");
+    b.type="button";b.className="mood"+(m===cur?" on":"");b.textContent=m;
+    b.title="How was "+view+"?";
+    b.onclick=function(){
+      if(!S.mood)S.mood={};
+      S.mood[view]=(cur===m?"":m);save();renderMood();
+    };
+    r.appendChild(b);
+  });
+}
 function renderChips(){
   var c=$("chips");c.innerHTML="";
   GROUPS.forEach(function(g){
@@ -572,7 +600,7 @@ function renderCal(){
   }
 }
 function render(){
-  renderDeen(); renderTas(); renderCal(); renderChips(); renderReview();
+  renderDeen(); renderTas(); renderCal(); renderChips(); renderReview(); renderMood();
   var box=$("slots");box.innerHTML="";
   SLOTS.forEach(function(sl){
     var hs=S.habits.filter(function(h){return h.slot===sl&&(filterG==="all"||h.g===filterG);});
@@ -653,6 +681,15 @@ $("darkbtn").onclick=function(){
 if(localStorage.getItem("azzroutine_dark")==="1"){
   document.body.classList.add("dark");$("darkbtn").textContent="☀️";
 }
+$("asrbtn").onclick=function(){
+  var toHanafi=ASRF===1;
+  ASRF=toHanafi?2:1;
+  try{localStorage.setItem("azz_asr",toHanafi?"hanafi":"standard");}catch(e){}
+  $("asrbtn").textContent=toHanafi?"Asr: Hanafi":"Asr: Standard";
+  renderDeen();
+  toast(toHanafi?"Asr: Hanafi shadow factor (2×)":"Asr: Standard shadow factor (1×)");
+};
+if(ASRF===2)$("asrbtn").textContent="Asr: Hanafi";
 /* ================= voice commands (Web Speech API) ================= */
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function runVoice(q){
@@ -701,6 +738,20 @@ function voiceCmd(){
   try{r.start();}catch(err){toast("Mic busy — try again");}
 }
 $("micbtn").onclick=voiceCmd;
+/* ---- PWA: offline service worker + install prompt ---- */
+if("serviceWorker" in navigator&&
+   (location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
+  navigator.serviceWorker.register("sw.js").catch(function(){});
+}
+var DEF_INSTALL=null;
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault();DEF_INSTALL=e;$("instbtn").hidden=false;
+});
+$("instbtn").onclick=function(){
+  if(!DEF_INSTALL)return;
+  DEF_INSTALL.prompt();
+  DEF_INSTALL.userChoice.then(function(){DEF_INSTALL=null;$("instbtn").hidden=true;});
+};
 $("addbtn").onclick=function(){$("addf").classList.toggle("on");
   if($("addf").classList.contains("on"))$("addf").nm.focus();};
 $("addcancel").onclick=function(){$("addf").classList.remove("on");};
@@ -731,7 +782,7 @@ $("impf").onchange=function(e){
     try{var s=JSON.parse(r.result);
       if(s&&s.habits&&s.log){S=s;
         S.habits.forEach(function(h){if(h.wk==null)h.wk=7;if(h.rem==null)h.rem="";if(!h.t)h.t="check";if(!h.g)h.g=DEFG[h.id]||"study";});
-        if(!s.cnt)S.cnt={}; if(!s.tas)S.tas={};
+        if(!s.cnt)S.cnt={}; if(!s.tas)S.tas={}; if(!s.mood)S.mood={};
         save();render();toast("Routine restored");}
       else toast("Bad backup file");
     }catch(err){toast("Could not read that file");}

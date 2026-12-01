@@ -168,6 +168,8 @@ form.add input[name=nm]{flex:1;min-width:140px}
 .ycell.on{outline:2px solid var(--cy);outline-offset:1px}
 .yleg{display:flex;gap:4px;align-items:center;font:700 10px var(--f);color:var(--mut);margin:0 0 14px}
 .yleg .ycell{display:inline-block;width:10px;height:10px}
+#micbtn.on{background:var(--rd);border-color:var(--rd);color:#fff;animation:pulse 1.1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(225,29,72,.16)}}
 body.dark{--bg:#0a1420;--glass:rgba(15,29,46,.72);--glass2:rgba(21,38,58,.92);
   --line:rgba(125,211,252,.16);--line2:rgba(125,211,252,.36);
   --ink:#e8f3fb;--ink2:#bcd6e9;--mut:#82a6c0;
@@ -257,6 +259,7 @@ body.dark .whead .wtog{color:#7dd3fc;background:rgba(56,189,248,.14);border-colo
 <div class="addbar">
   <button class="btn pri" id="addbtn" type="button">+ New habit</button>
   <button class="btn" id="todaybtn" type="button">Jump to today</button>
+  <button class="btn" id="micbtn" type="button" title="Voice commands: say e.g. 'water done', 'quran plus two', 'dark mode', 'next prayer', 'tasbih reset'">🎙️ Voice</button>
   <button class="btn" id="expbtn" type="button">Backup</button>
   <button class="btn" id="impbtn" type="button">Restore</button>
   <input type="file" id="impf" accept="application/json" hidden>
@@ -650,6 +653,54 @@ $("darkbtn").onclick=function(){
 if(localStorage.getItem("azzroutine_dark")==="1"){
   document.body.classList.add("dark");$("darkbtn").textContent="☀️";
 }
+/* ================= voice commands (Web Speech API) ================= */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function runVoice(q){
+  var d=today();
+  if(/dark/.test(q)){if(!document.body.classList.contains("dark"))$("darkbtn").click();return;}
+  if(/light/.test(q)){if(document.body.classList.contains("dark"))$("darkbtn").click();return;}
+  if(/tasbih/.test(q)&&/reset/.test(q)){$("tasreset").click();return;}
+  if(/prayer/.test(q)){toast($("nextline").textContent);return;}
+  if(/today/.test(q)){view=d;render();toast("Jumped to today");return;}
+  var words=q.replace(/[^a-z0-9 ]/g," ").split(/\s+/);
+  var hit=null,bs=0;
+  S.habits.forEach(function(h){
+    var nm=h.nm.toLowerCase(),sc=0;
+    words.forEach(function(w){if(w.length>3&&nm.indexOf(w)>=0)sc++;});
+    if(sc>bs){bs=sc;hit=h;}
+  });
+  if(!hit){toast("No habit matches “"+q+"”");return;}
+  var n=1,m=q.match(/\b(one|two|three|four|five|\d+)\b/);
+  if(m)n=m[1]==="one"?1:m[1]==="two"?2:m[1]==="three"?3:m[1]==="four"?4:m[1]==="five"?5:parseInt(m[1],10);
+  if(/undo|minus|remove|ghata/.test(q)){
+    if(hit.t==="count")addCnt(hit.id,d,-n);else setDone(hit.id,d,false);
+    toast(hit.emo+" "+hit.nm+" undone");
+  } else if(/\b(plus|add|one|two|three|four|five|\d+)\b/.test(q)&&hit.t==="count"){
+    addCnt(hit.id,d,n);buzz(12);
+    if(cntOf(hit.id,d)===hit.goal){buzz([40,40,40]);toast(hit.emo+" target complete!");}
+    else toast(hit.emo+" +"+n+" "+hit.nm);
+  } else {
+    setDone(hit.id,d,true);
+    if(dayPct(d)>=1){confetti();toast("Perfect day! Every habit done 🔥");}
+    else toast(hit.emo+" "+hit.nm+" done!");
+  }
+  render();
+}
+function voiceCmd(){
+  if(!SR){toast("Voice not supported in this browser");return;}
+  var r=new SR();
+  r.lang="en-IN";r.interimResults=false;r.maxAlternatives=1;
+  r.onstart=function(){$("micbtn").classList.add("on");toast("Listening… e.g. “water done”");};
+  r.onend=function(){$("micbtn").classList.remove("on");};
+  r.onerror=function(){$("micbtn").classList.remove("on");toast("Mic error — allow permission");};
+  r.onresult=function(e){
+    var q=String(e.results[0][0].transcript||"").toLowerCase().trim();
+    toast("Heard: “"+q+"”");
+    runVoice(q);
+  };
+  try{r.start();}catch(err){toast("Mic busy — try again");}
+}
+$("micbtn").onclick=voiceCmd;
 $("addbtn").onclick=function(){$("addf").classList.toggle("on");
   if($("addf").classList.contains("on"))$("addf").nm.focus();};
 $("addcancel").onclick=function(){$("addf").classList.remove("on");};

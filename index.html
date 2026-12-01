@@ -41,7 +41,8 @@ header{display:flex;align-items:center;gap:14px;padding:6px 2px 10px}
 .deen{background:linear-gradient(140deg,rgba(10,37,64,.94),rgba(21,94,117,.9));border-radius:20px;
   padding:14px 16px;margin:0 0 14px;color:#eaf6ff;box-shadow:0 16px 40px rgba(10,37,64,.28)}
 .deen .dt{font:800 12px var(--f);letter-spacing:.16em;text-transform:uppercase;color:#7dd3fc;margin:0 0 8px}
-.deen .dhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.deen .dhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pt .pj{font:700 8.5px var(--f);letter-spacing:.04em;color:rgba(186,230,253,.85);margin-top:2px;text-transform:uppercase}
 .asrtog{font:800 10.5px var(--f);letter-spacing:.05em;text-transform:uppercase;color:#04121f;
   background:rgba(125,211,252,.85);border:0;border-radius:999px;padding:6px 12px;cursor:pointer;min-height:30px}
 .moodrow{display:flex;gap:8px;margin:-4px 0 12px}
@@ -231,7 +232,7 @@ body.dark .whead .wtog{color:#7dd3fc;background:rgba(56,189,248,.14);border-colo
   </div>
   <div class="review" id="review"></div>
   <div class="deen" id="deen">
-    <div class="dt dhead"><span id="dtxt">Deen panel</span><span style="display:flex;gap:6px"><button class="asrtog" id="townbtn" type="button" title="Tap to switch town">Bijainagar</button><button class="asrtog" id="asrbtn" type="button" title="Asr calculation: Standard (Shafi'i) or Hanafi">Asr: Standard</button></span></div>
+    <div class="dt dhead"><span id="dtxt">Deen panel</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="asrtog" id="townbtn" type="button" title="Tap to switch town">Bijainagar</button><button class="asrtog" id="ptmodebtn" type="button" title="Masjid azaan/jamaat timetable vs calculated times">Auto calc</button><button class="asrtog" id="asrbtn" type="button" title="Asr calculation: Standard (Shafi'i) or Hanafi">Asr: Standard</button></span></div>
     <div class="ptgrid" id="ptgrid"></div>
     <div class="deenrow">
       <span class="nextline" id="nextline"></span>
@@ -471,8 +472,17 @@ function fmtH(h){
   return h12+":"+String(mm).padStart(2,"0")+" "+ap;
 }
 var PT_NAMES=["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"];
+var PTMODE=(function(){try{return localStorage.getItem("azz_ptmode")==="masjid"?"masjid":"auto";}catch(e){return "auto";}})();
+/* Masjid timetable (azaan / jamaat, hours): Fajr 6:00/6:30, Zuhr 1:45/2:00,
+   Asr 4:15/4:30, Maghrib 5:42, Isha 7:15/7:30 */
+var MT_A={Fajr:6,Sunrise:null,Dhuhr:13.75,Asr:16.25,Maghrib:17.7,Isha:19.25};
+var MT_J={Fajr:6.5,Dhuhr:14,Asr:16.5,Maghrib:17.7,Isha:19.5};
 function renderDeen(){
-  var now=new Date(), pt=prayerTimes(now);
+  var now=new Date(), cpt=prayerTimes(now), pt=cpt, ptJ=null;
+  if(PTMODE==="masjid"){
+    ptJ=MT_J;
+    pt={Fajr:MT_A.Fajr,Sunrise:cpt.Sunrise,Dhuhr:MT_A.Dhuhr,Asr:MT_A.Asr,Maghrib:MT_A.Maghrib,Isha:MT_A.Isha};
+  }
   var g=$("ptgrid"); g.innerHTML="";
   var nowH=now.getHours()+now.getMinutes()/60+now.getSeconds()/3600;
   var nextName=null;
@@ -482,17 +492,18 @@ function renderDeen(){
   PT_NAMES.forEach(function(n){
     var el=document.createElement("div");
     el.className="pt"+(n===nextName?" next":"");
-    el.innerHTML='<div class="pn">'+n+'</div><div class="pv">'+fmtH(pt[n])+'</div>';
+    el.innerHTML='<div class="pn">'+n+'</div><div class="pv">'+fmtH(pt[n])+'</div>'+
+      (ptJ&&ptJ[n]!=null&&ptJ[n]!==pt[n]?'<div class="pj">jamaat '+fmtH(ptJ[n])+'</div>':'');
     g.appendChild(el);
   });
   var nl=$("nextline");
   if(nextName){
     var diff=pt[nextName]-nowH, hm=Math.floor(diff), ms=Math.round((diff-hm)*60);
-    nl.innerHTML='Next: <b>'+nextName+'</b> in '+hm+'h '+String(ms).padStart(2,'0')+'m';
+    var jam=ptJ&&ptJ[nextName]!=null&&ptJ[nextName]!==pt[nextName]?" · jamaat "+fmtH(ptJ[nextName]):"";
+    nl.innerHTML='Next: <b>'+nextName+'</b>'+(PTMODE==="masjid"?" azaan":"")+' in '+hm+'h '+String(ms).padStart(2,'0')+'m'+jam;
   } else {
-    var pt2=prayerTimes(new Date(now.getTime()+86400000));
-    var diff2=24-nowH+pt2.Fajr, hm2=Math.floor(diff2), ms2=Math.round((diff2-hm2)*60);
-    nl.innerHTML='Next: <b>Fajr</b> tomorrow in '+hm2+'h '+String(ms2).padStart(2,'0')+'m';
+    var diff2=24-nowH+pt.Fajr, hm2=Math.floor(diff2), ms2=Math.round((diff2-hm2)*60);
+    nl.innerHTML='Next: <b>Fajr</b>'+(PTMODE==="masjid"?" azaan":"")+' tomorrow in '+hm2+'h '+String(ms2).padStart(2,'0')+'m';
   }
   /* qibla bearing to Kaaba (21.4225 N, 39.8262 E) */
   var dL=39.8262-LNG;
@@ -728,6 +739,17 @@ function setIcons(){
   $("tasic").innerHTML=ic("beads");
 }
 setIcons();
+function setPtMode(){
+  $("ptmodebtn").textContent=PTMODE==="masjid"?"Masjid times":"Auto calc";
+  $("asrbtn").style.display=PTMODE==="masjid"?"none":"";
+}
+$("ptmodebtn").onclick=function(){
+  PTMODE=PTMODE==="masjid"?"auto":"masjid";
+  try{localStorage.setItem("azz_ptmode",PTMODE);}catch(e){}
+  setPtMode();renderDeen();
+  toast(PTMODE==="masjid"?"Masjid azaan/jamaat timetable on":"Calculated times on");
+};
+setPtMode();
 $("townbtn").textContent=LOC[LI].n;
 $("townbtn").onclick=function(){
   LI=(LI+1)%LOC.length;

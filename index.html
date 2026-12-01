@@ -118,6 +118,26 @@ body.dark .review .shr{background:rgba(56,189,248,.16);color:#7dd3fc}
 .tasbar i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#f59e0b);border-radius:99px}
 .tasmeta{display:flex;justify-content:space-between;font:700 10px var(--f);color:#bae6fd}
 .tbtns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tasreset .ic{width:12px;height:12px;vertical-align:-1px}
+/* ---- fullscreen dhikr mode ---- */
+.fs{position:fixed;inset:0;z-index:80;color:#eaf6ff;user-select:none;-webkit-user-select:none;
+  touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(160deg,#081c33,#0b3a41 60%,#0a4a3c)}
+.fs.flash .fsring{transform:scale(1.07)}
+.fstop{position:absolute;top:calc(12px + env(safe-area-inset-top));left:14px;right:14px;
+  display:flex;justify-content:space-between;gap:8px}
+.fsb{background:rgba(255,255,255,.1);border:1px solid rgba(125,211,252,.3);color:#bae6fd;
+  border-radius:999px;font:800 11px var(--f);padding:8px 14px;cursor:pointer}
+.fsar{font:700 clamp(26px,8vw,40px)/1.5 var(--f);color:#fef3c7;text-align:center;direction:rtl;padding:0 12px}
+.fsname{font:800 14px var(--fb);color:#bae6fd;letter-spacing:.04em}
+.fsring{position:relative;width:min(62vw,290px);aspect-ratio:1;display:grid;place-items:center;transition:transform .18s}
+.fsring svg{position:absolute;inset:0;width:100%;height:100%}
+.fscount{width:78%;aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;
+  background:radial-gradient(circle at 35% 30%,rgba(125,211,252,.35),rgba(2,132,199,.22));
+  color:#fff;font:800 clamp(46px,16vw,80px)/1 var(--fb);display:grid;place-items:center}
+.fscount:active{transform:scale(.96)}
+.fsmeta{font:700 12px var(--f);color:#9fd8f5}
+.fsbtns{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .tasreset{background:none;border:1px solid rgba(125,211,252,.4);color:#bae6fd;border-radius:999px;
   font:700 10px var(--f);padding:4px 11px;cursor:pointer}
 /* ---- calendar ---- */
@@ -325,7 +345,7 @@ body.dark .shc{background:rgba(125,211,252,.1)}
             <div class="tasmeta"><span id="tasround">round 0</span><span id="tastoday">today 0</span></div>
           </div>
         </div>
-        <div class="tbtns"><button class="tasreset" id="tasprof" type="button" title="Switch dhikr profile">33·33·34</button><button class="tasreset" id="tasreset" type="button">reset</button></div>
+        <div class="tbtns"><button class="tasreset" id="tasprof" type="button" title="Switch dhikr profile">33·33·34</button><button class="tasreset" id="tasundo" type="button" title="Undo last count">undo</button><button class="tasreset" id="tasreset" type="button">reset</button><button class="tasreset" id="tasfsbtn" type="button" title="Fullscreen dhikr mode">full</button></div>
       </div>
     </div>
   </div>
@@ -370,6 +390,24 @@ body.dark .shc{background:rgba(125,211,252,.1)}
   <button class="btn" id="impbtn" type="button"></button>
   <button class="btn" id="instbtn" type="button" hidden></button>
   <input type="file" id="impf" accept="application/json" hidden>
+</div>
+<div class="fs" id="tasfs" hidden>
+  <div class="fstop">
+    <button class="fsb" id="fsprof" type="button">33·33·34</button>
+    <button class="fsb" id="fsclose" type="button" aria-label="Close fullscreen">✕ close</button>
+  </div>
+  <div class="fsar" id="fsar"></div>
+  <div class="fsname" id="fsname"></div>
+  <div class="fsring">
+    <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/><circle id="fsfg" cx="100" cy="100" r="86" fill="none" stroke="#fbbf24" stroke-width="10" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35" transform="rotate(-90 100 100)"/></svg>
+    <button class="fscount" id="fscount" type="button" aria-label="Count dhikr">0</button>
+  </div>
+  <div class="fsmeta" id="fsmeta"></div>
+  <div class="fsbtns">
+    <button class="fsb" id="fsundo" type="button">undo</button>
+    <button class="fsb" id="fsadd" type="button">+ custom dhikr</button>
+    <button class="fsb" id="fsreset" type="button">reset</button>
+  </div>
 </div>
 <div class="sheetbg" id="sheetbg" hidden></div>
 <div class="sheet" id="sheet" hidden>
@@ -439,6 +477,7 @@ function load(){
     if(h.t==="count"&&!h.goal)h.goal=5; if(h.t==="count"&&!h.unit)h.unit="×";
   });
   if(!s.cnt)s.cnt={}; if(!s.tas)s.tas={}; if(!s.mood)s.mood={}; if(s.tasProf==null)s.tasProf=0;
+  if(!s.tasC)s.tasC=[]; if(!s.tasAll)s.tasAll={};
   if(s.seen==null)s.seen=0;
   return s;
 }
@@ -647,13 +686,14 @@ function renderDeen(){
 }
 /* ================= tasbih (33/33/34 sequence, flipper-dhikr / sibhati pattern) == */
 var TPROFS=[
-  {label:"33·33·34",seq:[{n:"SubhanAllah",t:33},{n:"Alhamdulillah",t:33},{n:"Allahu Akbar",t:34}]},
-  {label:"Astaghfirullah ×100",seq:[{n:"Astaghfirullah",t:100}]},
-  {label:"La ilaha illallah ×100",seq:[{n:"La ilaha illallah",t:100}]},
-  {label:"Salawat ×100",seq:[{n:"Salallahu Ala Muhammad",t:100}]},
-  {label:"SubhanAllah wa bihamdihi ×100",seq:[{n:"SubhanAllah wa bihamdihi",t:100}]}
+  {label:"33·33·34",seq:[{n:"SubhanAllah",t:33,ar:"سُبْحَانَ اللّٰه"},{n:"Alhamdulillah",t:33,ar:"الْحَمْدُ لِلّٰه"},{n:"Allahu Akbar",t:34,ar:"اللّٰهُ أَكْبَر"}]},
+  {label:"Astaghfirullah ×100",seq:[{n:"Astaghfirullah",t:100,ar:"أَسْتَغْفِرُ اللّٰه"}]},
+  {label:"La ilaha illallah ×100",seq:[{n:"La ilaha illallah",t:100,ar:"لَا إِلٰهَ إِلَّا اللّٰه"}]},
+  {label:"Salawat ×100",seq:[{n:"Salallahu Ala Muhammad",t:100,ar:"اللّٰهُمَّ صَلِّ عَلَى مُحَمَّد"}]},
+  {label:"SubhanAllah wa bihamdihi ×100",seq:[{n:"SubhanAllah wa bihamdihi",t:100,ar:"سُبْحَانَ اللّٰه وَبِحَمْدِهِ"}]}
 ];
-function TASQ(){return TPROFS[(S.tasProf||0)%TPROFS.length].seq;}
+function TASLIST(){return TPROFS.concat(S.tasC||[]);}
+function TASQ(){return TASLIST()[(S.tasProf||0)%TASLIST().length].seq;}
 function tasState(){
   var d=today();
   if(!S.tas[d])S.tas[d]={i:0,c:0,rounds:0,total:0};
@@ -668,29 +708,97 @@ function renderTas(){
   $("tasbar").style.width=Math.round(st.c/cur.t*100)+"%";
   $("tasround").textContent="rounds "+st.rounds;
   $("tastoday").textContent="today "+st.total;
+  if(!$("tasfs").hidden)updateFs();
 }
-$("tasbtn").onclick=function(){
+function allKey(){return TASLIST()[(S.tasProf||0)%TASLIST().length].label;}
+function tapTas(){
   var st=tasState(), q=TASQ();
   if(st.i>=q.length){st.i=0;st.c=0;}
   var cur=q[st.i];
   st.c++; st.total++;
+  if(!S.tasAll)S.tasAll={};
+  S.tasAll[allKey()]=(S.tasAll[allKey()]||0)+1;
   if(st.c>=cur.t){
     buzz([50,40,50]);
     st.i=(st.i+1)%q.length; st.c=0;
     if(st.i===0)st.rounds++;
     toast(cur.n+" complete ✓");
+    var fs=$("tasfs");fs.classList.add("flash");
+    setTimeout(function(){fs.classList.remove("flash");},350);
   } else buzz(12);
   save(); renderTas();
-};
+}
+function undoTas(){
+  var st=tasState(), q=TASQ();
+  if(st.i>=q.length){st.i=0;st.c=0;}
+  if(st.c>0){st.c--;}
+  else if(st.i>0){st.i--;st.c=q[st.i].t-1;}
+  st.total=Math.max(0,st.total-1);
+  if(!S.tasAll)S.tasAll={};
+  S.tasAll[allKey()]=Math.max(0,(S.tasAll[allKey()]||0)-1);
+  save(); renderTas();
+}
+$("tasbtn").onclick=tapTas;
+$("tasundo").onclick=undoTas;
 $("tasreset").onclick=function(){
   var st=tasState(); st.i=0; st.c=0; save(); renderTas(); toast("Tasbih sequence reset");
 };
-function setProfLabel(){$("tasprof").textContent=TPROFS[(S.tasProf||0)%TPROFS.length].label;}
+function setProfLabel(){
+  var l=TASLIST()[(S.tasProf||0)%TASLIST().length].label;
+  $("tasprof").textContent=l;
+}
 $("tasprof").onclick=function(){
-  S.tasProf=((S.tasProf||0)+1)%TPROFS.length;
+  S.tasProf=((S.tasProf||0)+1)%TASLIST().length;
   var st=tasState(); st.i=0; st.c=0;
   save(); setProfLabel(); renderTas();
-  toast("Dhikr: "+TPROFS[S.tasProf].label);
+  toast("Dhikr: "+TASLIST()[S.tasProf].label);
+};
+/* ---- fullscreen dhikr mode ---- */
+var WL=null;
+function updateFs(){
+  var st=tasState(), q=TASQ();
+  if(st.i>=q.length){st.i=0;st.c=0;}
+  var cur=q[st.i], L=TASLIST()[(S.tasProf||0)%TASLIST().length];
+  $("fsar").textContent=cur.ar||"";
+  $("fsname").textContent=cur.n+" · "+st.c+" / "+cur.t;
+  $("fscount").textContent=st.c;
+  $("fsfg").style.strokeDashoffset=String(540.35*(1-Math.min(1,st.c/cur.t)));
+  $("fsmeta").textContent="rounds "+st.rounds+" · today "+st.total+" · all-time "+((S.tasAll&&S.tasAll[L.label])||0);
+  $("fsprof").textContent=L.label;
+}
+function fsOpen(){
+  $("tasfs").hidden=false;
+  document.body.style.overflow="hidden";
+  updateFs();
+  if(navigator.wakeLock){navigator.wakeLock.request("screen").then(function(w){WL=w;}).catch(function(){});}
+}
+function fsClose(){
+  $("tasfs").hidden=true;
+  document.body.style.overflow="";
+  if(WL){WL.release();WL=null;}
+}
+$("tasfsbtn").onclick=fsOpen;
+$("fsclose").onclick=fsClose;
+$("tasfs").addEventListener("pointerdown",function(e){
+  if(e.target.closest(".fsb"))return;
+  tapTas(); updateFs();
+});
+$("fsundo").onclick=function(){undoTas();updateFs();};
+$("fsreset").onclick=function(){var st=tasState();st.i=0;st.c=0;save();renderTas();updateFs();};
+$("fsprof").onclick=function(){
+  S.tasProf=((S.tasProf||0)+1)%TASLIST().length;
+  var st=tasState();st.i=0;st.c=0;save();setProfLabel();renderTas();updateFs();
+};
+$("fsadd").onclick=function(){
+  var n=prompt("Dhikr name (e.g. Ya Rahman):");
+  if(!n)return;
+  var t=parseInt(prompt("Target count (e.g. 100):"),10)||33;
+  if(!S.tasC)S.tasC=[];
+  S.tasC.push({label:n+" ×"+t,seq:[{n:n,t:t,ar:""}]});
+  S.tasProf=TASLIST().length-1;
+  var st=tasState();st.i=0;st.c=0;
+  save();setProfLabel();renderTas();updateFs();
+  toast("Custom dhikr added: "+n);
 };
 setProfLabel();
 /* ================= calendar + habits ================= */
@@ -1096,6 +1204,7 @@ $("impf").onchange=function(e){
       if(s&&s.habits&&s.log){S=s;
         S.habits.forEach(function(h){if(h.wk==null)h.wk=7;if(h.rem==null)h.rem="";if(!h.t)h.t="check";if(!h.g)h.g=DEFG[h.id]||"study";});
         if(!s.cnt)S.cnt={}; if(!s.tas)S.tas={}; if(!s.mood)S.mood={}; if(S.tasProf==null)S.tasProf=0;
+        if(!S.tasC)S.tasC=[]; if(!S.tasAll)S.tasAll={};
         save();render();toast("Routine restored");}
       else toast("Bad backup file");
     }catch(err){toast("Could not read that file");}

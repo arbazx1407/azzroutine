@@ -206,6 +206,13 @@ body.dark .ycell.p0{background:rgba(125,211,252,.1)}
 .mvi.ok{background:var(--em);border:0;color:#fff}
 .hab:active{transform:scale(.985)}
 .hab.done{background:var(--card2);border-color:rgba(5,150,105,.4)}
+.hab.off{opacity:.6}
+.offn{font-style:normal;color:var(--am)}
+.slc{margin-left:auto;font:800 10px var(--f);color:var(--mut)}
+.dayrow{grid-column:1/-1;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.dy{width:34px;height:34px;border-radius:10px;border:1px solid var(--line2);background:var(--card);
+  font:800 11px var(--f);color:var(--ink2);cursor:pointer}
+.dy.on{background:linear-gradient(135deg,var(--cy2),var(--cy));border:0;color:#fff}
 .hab .emo{font-size:21px;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;flex:none;
   background:var(--hc);border:1px solid var(--line)}
 .hab .nm{font:800 14.5px/1.25 var(--fb);color:var(--ink);cursor:pointer}
@@ -245,7 +252,7 @@ body.dark .cbar{background:rgba(125,211,252,.14)}
   padding:9px 10px;font:700 13px var(--f);color:var(--ink);min-height:42px;width:100%}
 .add [name=nm]{grid-column:1/-1}
 .tplrow{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.tplrow .lb{font:800 9.5px var(--f);color:var(--mut);text-transform:uppercase;letter-spacing:.1em}
+.tplrow .lb,.dayrow .lb{font:800 9.5px var(--f);color:var(--mut);text-transform:uppercase;letter-spacing:.1em}
 .tpl{border:1px dashed var(--line2);background:transparent;border-radius:999px;padding:6px 11px;
   font:800 11px var(--f);color:var(--ink2);cursor:pointer}
 .tpl:active{transform:scale(.94)}
@@ -399,6 +406,7 @@ body.boot .hab{animation:rise .4s both}
       <option value="3">3×/week</option><option value="2">2×/week</option>
     </select>
     <input name="rem" type="time" title="Reminder time (optional)">
+    <div class="dayrow" id="dayrow"></div>
     <div class="tplrow" id="tplrow"></div>
     <button class="btn pri" type="submit">Add habit</button>
     <button class="btn" type="button" id="addcancel">Cancel</button>
@@ -593,6 +601,7 @@ function openEdit(h){
   var f=$("addf");
   f.nm.value=h.nm;f.emo.value=h.emo;f.slot.value=h.slot;f.ty.value=h.t;
   f.g.value=h.g||"study";f.goal.value=h.goal||4;f.wk.value=String(h.wk);f.rem.value=h.rem||"";
+  setFormDays(h.days);
   f.querySelector('[type=submit]').textContent="Save changes";
   f.classList.add("on");f.nm.focus();
   render();
@@ -617,18 +626,27 @@ function strength(hid){
   return Math.min(1,s);
 }
 function activeHabits(){return S.habits.filter(function(h){return !h.arch;});}
+function schedOn(h,ds){
+  if(!h.days||!h.days.length)return true;
+  return h.days.indexOf(new Date(ds+"T00:00:00").getDay())>=0;
+}
 function dailyHabits(){return activeHabits().filter(function(h){return h.wk>=7;});}
 function perfectStreak(){
   var hs=dailyHabits();if(!hs.length)hs=S.habits;
   if(!hs.length)return 0;
-  function perfect(ds){for(var i=0;i<hs.length;i++)if(!doneOn(hs[i].id,ds))return false;return true;}
+  function perfect(ds){
+    var list=hs.filter(function(h){return schedOn(h,ds);});
+    if(!list.length)return false;
+    for(var i=0;i<list.length;i++)if(!doneOn(list[i].id,ds))return false;
+    return true;
+  }
   var n=0,d=new Date();
   if(!perfect(iso(d)))d.setDate(d.getDate()-1);
   while(perfect(iso(d))&&n<4000){n++;d.setDate(d.getDate()-1);}
   return n;
 }
 function dayPct(ds){
-  var hs=activeHabits();
+  var hs=activeHabits().filter(function(h){return schedOn(h,ds);});
   if(!hs.length)return 0;
   var n=0;for(var i=0;i<hs.length;i++)if(doneOn(hs[i].id,ds))n++;
   return n/hs.length;
@@ -639,7 +657,8 @@ function weekScore(){
   var tot=0;
   hs.forEach(function(h){
     var n=0;for(var i=0;i<7;i++){var d=new Date();d.setDate(d.getDate()-i);if(doneOn(h.id,iso(d)))n++;}
-    tot+=Math.min(1,n/h.wk);
+    var exp=Math.min(h.wk,h.days&&h.days.length?h.days.length:7);
+    tot+=Math.min(1,n/exp);
   });
   return tot/hs.length;
 }
@@ -872,6 +891,30 @@ $("fsadd").onclick=function(){
   toast("Custom dhikr added: "+n);
 };
 setProfLabel();
+/* ---- weekday schedule picker ---- */
+var DAYL=["S","M","T","W","T","F","S"];
+(function(){
+  var r=$("dayrow");
+  r.innerHTML='<span class="lb">Days:</span>';
+  DAYL.forEach(function(l,i){
+    var b=document.createElement("button");
+    b.type="button";b.className="dy on";b.textContent=l;b.setAttribute("data-d",i);
+    b.onclick=function(){b.classList.toggle("on");};
+    r.appendChild(b);
+  });
+})();
+function setFormDays(days){
+  var bs=document.querySelectorAll("#dayrow .dy");
+  for(var i=0;i<bs.length;i++){
+    var d=+bs[i].getAttribute("data-d");
+    bs[i].classList.toggle("on",!days||!days.length||days.indexOf(d)>=0);
+  }
+}
+function getFormDays(){
+  var sel=[], bs=document.querySelectorAll("#dayrow .dy.on");
+  for(var i=0;i<bs.length;i++)sel.push(+bs[i].getAttribute("data-d"));
+  return sel.length===7?null:sel;
+}
 /* ---- habit templates ---- */
 var TPLS=[
   {n:"Exam day",hs:[
@@ -1089,12 +1132,14 @@ function render(){
       return !h.arch&&(filterG==="all"||h.g===filterG);
     });
     if(!hs.length)return;
+    var dn0=hs.filter(function(h){return doneOn(h.id,view);}).length;
     var h2=document.createElement("div");h2.className="slot";
-    h2.innerHTML=ic(SLOT_IC[sl])+" "+sl;box.appendChild(h2);
+    h2.innerHTML=ic(SLOT_IC[sl])+" "+sl+'<span class="slc">'+dn0+'/'+hs.length+'</span>';
+    box.appendChild(h2);
     hs.forEach(function(h){
-      var done=doneOn(h.id,view);
+      var done=doneOn(h.id,view), off=!schedOn(h,view)&&!h.arch;
       var el=document.createElement("div");
-      el.className="hab"+(done?" done":"");
+      el.className="hab"+(done?" done":"")+(off?" off":"");
       el.style.setProperty("--hd",COLS[h.c%COLS.length]);
       el.style.setProperty("--hc",COLS[h.c%COLS.length]+"22");
       var dots="";
@@ -1103,7 +1148,7 @@ function render(){
       var gtag=ic(h.g==="deen"?"mosque":h.g==="health"?"leaf":"book");
       var meta=gtag+' · <span class="flame">'+ic("flame")+' '+streak(h.id)+'d</span> · '+
         '<span class="strb">'+ic("act")+' '+Math.round(strength(h.id)*100)+'%</span> · '+
-        (h.wk>=7?"daily":h.wk+"×/wk")+(h.rem?" · "+ic("clock")+" "+h.rem:"");
+        (h.wk>=7?"daily":h.wk+"×/wk")+(h.days&&h.days.length?" · "+h.days.length+"d/wk":"")+(off?' · <i class="offn">off today</i>':"")+(h.rem?" · "+ic("clock")+" "+h.rem:"");
       var right;
       if(h.t==="count"){
         var cn=cntOf(h.id,view);
@@ -1313,7 +1358,7 @@ $("instbtn").onclick=function(){
   DEF_INSTALL.userChoice.then(function(){DEF_INSTALL=null;$("instbtn").hidden=true;});
 };
 $("addbtn").onclick=function(){$("addf").classList.toggle("on");
-  if($("addf").classList.contains("on"))$("addf").nm.focus();};
+  if($("addf").classList.contains("on")){if(!editId)setFormDays(null);$("addf").nm.focus();}};
 $("addcancel").onclick=function(){
   $("addf").classList.remove("on");
   if(editId){editId=null;$("addf").querySelector('[type=submit]').textContent="Add habit";}
@@ -1328,7 +1373,7 @@ $("addf").onsubmit=function(e){
     var h=byId(editId);
     if(h){
       h.nm=f.nm.value.trim()||h.nm;h.emo=f.emo.value.trim()||h.emo;h.slot=f.slot.value;
-      h.wk=parseInt(f.wk.value,10)||7;h.rem=rem;h.t=ty;h.g=f.g.value;
+      h.wk=parseInt(f.wk.value,10)||7;h.rem=rem;h.t=ty;h.g=f.g.value;h.days=getFormDays();
       if(ty==="count"){h.goal=Math.max(1,parseInt(f.goal.value,10)||5);if(!h.unit)h.unit="×";}
       else{h.goal=undefined;h.unit=undefined;}
     }
@@ -1339,6 +1384,7 @@ $("addf").onsubmit=function(e){
   }
   S.habits.push({id:"h"+Date.now(),nm:f.nm.value.trim(),emo:f.emo.value.trim()||"✅",
     slot:f.slot.value,wk:parseInt(f.wk.value,10)||7,rem:rem,t:ty,g:f.g.value,
+    days:getFormDays(),
     goal:ty==="count"?Math.max(1,parseInt(f.goal.value,10)||5):undefined,
     unit:ty==="count"?"×":undefined,
     c:Math.floor(Math.random()*COLS.length)});

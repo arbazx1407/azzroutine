@@ -114,8 +114,9 @@ header{display:flex;align-items:center;gap:10px;padding:4px 2px 12px}
 .tasbar{height:6px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;margin:6px 0}
 .tasbar i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#f59e0b);border-radius:99px}
 .tasmeta{display:flex;justify-content:space-between;font:700 10px var(--f);color:#bae6fd}
+.tbtns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .tasreset{background:none;border:1px solid rgba(125,211,252,.4);color:#bae6fd;border-radius:999px;
-  font:700 10px var(--f);padding:4px 11px;cursor:pointer;margin-top:8px}
+  font:700 10px var(--f);padding:4px 11px;cursor:pointer}
 /* ---- calendar ---- */
 .whead{display:flex;align-items:center;gap:8px;margin:0 0 7px}
 .whead .wt{font:800 11px var(--f);color:var(--mut);letter-spacing:.16em;text-transform:uppercase}
@@ -146,8 +147,11 @@ body.dark .wd .bar{background:rgba(125,211,252,.14)}
 body.dark .mcell.p0{background:rgba(125,211,252,.08);color:var(--mut)}
 body.dark .mcell.p1{background:rgba(14,165,233,.35);color:#cfe9fa}
 body.dark .mcell.p2{background:rgba(14,165,233,.65);color:#eaf6ff}
+.yscroll{overflow-x:auto;padding-bottom:2px}
+.ylabs{display:grid;grid-auto-flow:column;grid-template-rows:auto;gap:3px;padding:2px 2px 4px}
+.ylabs span{width:12px;font:700 8px var(--f);color:var(--mut);white-space:nowrap}
 .ygrid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);gap:3px;
-  overflow-x:auto;margin:0 0 8px;padding:2px 2px 6px}
+  margin:0 0 8px;padding:2px 2px 6px}
 .ycell{width:12px;height:12px;border-radius:3px}
 .ycell.p0{background:rgba(12,74,110,.08)}
 .ycell.p1{background:rgba(14,165,233,.35)}
@@ -171,7 +175,11 @@ body.dark .ycell.p0{background:rgba(125,211,252,.1)}
 .slot::after{content:"";flex:1;height:1px;background:var(--line)}
 .hab{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);
   border-radius:20px;padding:12px;margin:0 0 10px;box-shadow:var(--sh2);position:relative;
-  transition:transform .15s,background .2s}
+  transition:transform .15s,background .2s;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.mvbox{display:flex;gap:5px;align-items:center;flex:none}
+.mvi{width:30px;height:30px;border-radius:10px;border:1px solid var(--line2);background:var(--card2);
+  color:var(--ink2);font:800 13px var(--f);cursor:pointer}
+.mvi.ok{background:var(--em);border:0;color:#fff}
 .hab:active{transform:scale(.985)}
 .hab.done{background:var(--card2);border-color:rgba(5,150,105,.4)}
 .hab .emo{font-size:21px;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;flex:none;
@@ -287,13 +295,16 @@ body.dark .cbar{background:rgba(125,211,252,.14)}
             <div class="tasmeta"><span id="tasround">round 0</span><span id="tastoday">today 0</span></div>
           </div>
         </div>
-        <button class="tasreset" id="tasreset" type="button">reset</button>
+        <div class="tbtns"><button class="tasreset" id="tasprof" type="button" title="Switch dhikr profile">33·33·34</button><button class="tasreset" id="tasreset" type="button">reset</button></div>
       </div>
     </div>
   </div>
   <div class="whead"><span class="wt" id="wtitle">This week</span>
     <button class="wtog" id="wtog" type="button">month view</button></div>
-  <div class="week" id="week"></div>
+  <div class="yscroll">
+    <div class="ylabs" id="ylabs" hidden></div>
+    <div class="week" id="week"></div>
+  </div>
   <div class="yleg" id="yleg" hidden>less <i class="ycell p0"></i><i class="ycell p1"></i><i class="ycell p2"></i><i class="ycell p3"></i> more · last 52 weeks</div>
   <div class="chips" id="chips"></div>
   <div id="slots"></div>
@@ -391,10 +402,10 @@ function load(){
     if(h.wk==null)h.wk=7; if(h.rem==null)h.rem=""; if(!h.t)h.t="check"; if(!h.g)h.g=DEFG[h.id]||"study";
     if(h.t==="count"&&!h.goal)h.goal=5; if(h.t==="count"&&!h.unit)h.unit="×";
   });
-  if(!s.cnt)s.cnt={}; if(!s.tas)s.tas={}; if(!s.mood)s.mood={};
+  if(!s.cnt)s.cnt={}; if(!s.tas)s.tas={}; if(!s.mood)s.mood={}; if(s.tasProf==null)s.tasProf=0;
   return s;
 }
-var S=load(), view=today(), calMode=0, filterG="all", notified={};
+var S=load(), view=today(), calMode=0, filterG="all", notified={}, moveId=null;
 function save(){localStorage.setItem(KEY,JSON.stringify(S));}
 function doneOn(hid,d){return !!(S.log[d]&&S.log[d][hid]);}
 function setDone(hid,d,on){
@@ -412,6 +423,12 @@ function addCnt(hid,d,n){
   save();
 }
 function byId(hid){for(var i=0;i<S.habits.length;i++)if(S.habits[i].id===hid)return S.habits[i];return null;}
+function moveHab(hid,d){
+  var i=S.habits.findIndex(function(x){return x.id===hid;}), j=i+d;
+  if(i<0||j<0||j>=S.habits.length)return;
+  var t=S.habits[i];S.habits[i]=S.habits[j];S.habits[j]=t;
+  save();render();
+}
 function streak(hid){
   var n=0,d=new Date();
   if(!doneOn(hid,iso(d)))d.setDate(d.getDate()-1);
@@ -561,14 +578,23 @@ function renderDeen(){
   }catch(e){$("hijri").textContent=now.toDateString();}
 }
 /* ================= tasbih (33/33/34 sequence, flipper-dhikr / sibhati pattern) == */
-var TAS_SEQ=[{n:"SubhanAllah",t:33},{n:"Alhamdulillah",t:33},{n:"Allahu Akbar",t:34}];
+var TPROFS=[
+  {label:"33·33·34",seq:[{n:"SubhanAllah",t:33},{n:"Alhamdulillah",t:33},{n:"Allahu Akbar",t:34}]},
+  {label:"Astaghfirullah ×100",seq:[{n:"Astaghfirullah",t:100}]},
+  {label:"La ilaha illallah ×100",seq:[{n:"La ilaha illallah",t:100}]},
+  {label:"Salawat ×100",seq:[{n:"Salallahu Ala Muhammad",t:100}]},
+  {label:"SubhanAllah wa bihamdihi ×100",seq:[{n:"SubhanAllah wa bihamdihi",t:100}]}
+];
+function TASQ(){return TPROFS[(S.tasProf||0)%TPROFS.length].seq;}
 function tasState(){
   var d=today();
   if(!S.tas[d])S.tas[d]={i:0,c:0,rounds:0,total:0};
   return S.tas[d];
 }
 function renderTas(){
-  var st=tasState(), cur=TAS_SEQ[st.i];
+  var st=tasState(), q=TASQ();
+  if(st.i>=q.length){st.i=0;st.c=0;}
+  var cur=q[st.i];
   $("tasbtn").textContent=st.c;
   $("tasname").textContent=cur.n+" · "+st.c+" / "+cur.t;
   $("tasbar").style.width=Math.round(st.c/cur.t*100)+"%";
@@ -576,11 +602,13 @@ function renderTas(){
   $("tastoday").textContent="today "+st.total;
 }
 $("tasbtn").onclick=function(){
-  var st=tasState(), cur=TAS_SEQ[st.i];
+  var st=tasState(), q=TASQ();
+  if(st.i>=q.length){st.i=0;st.c=0;}
+  var cur=q[st.i];
   st.c++; st.total++;
   if(st.c>=cur.t){
     buzz([50,40,50]);
-    st.i=(st.i+1)%3; st.c=0;
+    st.i=(st.i+1)%q.length; st.c=0;
     if(st.i===0)st.rounds++;
     toast(cur.n+" complete ✓");
   } else buzz(12);
@@ -589,6 +617,14 @@ $("tasbtn").onclick=function(){
 $("tasreset").onclick=function(){
   var st=tasState(); st.i=0; st.c=0; save(); renderTas(); toast("Tasbih sequence reset");
 };
+function setProfLabel(){$("tasprof").textContent=TPROFS[(S.tasProf||0)%TPROFS.length].label;}
+$("tasprof").onclick=function(){
+  S.tasProf=((S.tasProf||0)+1)%TPROFS.length;
+  var st=tasState(); st.i=0; st.c=0;
+  save(); setProfLabel(); renderTas();
+  toast("Dhikr: "+TPROFS[S.tasProf].label);
+};
+setProfLabel();
 /* ================= calendar + habits ================= */
 var MOODS=["😄","🙂","😐","😫","🤒"];
 function renderMood(){
@@ -641,6 +677,8 @@ function renderCal(){
   $("wtitle").textContent=calMode===2?"Last 52 weeks":calMode===1?"Last 5 weeks":"This week";
   $("wtog").textContent=calMode===2?"week view":calMode===1?"year view":"month view";
   $("yleg").hidden=calMode!==2;
+  $("ylabs").hidden=calMode!==2;
+  if(calMode!==2)$("ylabs").innerHTML="";
   if(calMode===0){
     w.className="week";
     for(var i=6;i>=0;i--){
@@ -675,6 +713,14 @@ function renderCal(){
     return;
   }
   w.className="ygrid";
+  var lab=$("ylabs"), prevM=-1;
+  for(var c=0;c<52;c++){
+    var dl=new Date();dl.setDate(dl.getDate()-(363-7*c));
+    var sp=document.createElement("span");
+    sp.textContent=(dl.getMonth()!==prevM)?dl.toLocaleDateString("en",{month:"short"}):"";
+    prevM=dl.getMonth();
+    lab.appendChild(sp);
+  }
   for(var y=363;y>=0;y--){
     (function(y){
       var d=new Date();d.setDate(d.getDate()-y);var ds=iso(d);
@@ -745,6 +791,25 @@ function render(){
           S.habits=S.habits.filter(function(x){return x.id!==h.id;});save();render();
         }
       };
+      if(moveId===h.id){
+        var mv=document.createElement("div");mv.className="mvbox";
+        mv.innerHTML='<button class="mvi" type="button" data-d="-1" aria-label="Move up">↑</button>'+
+          '<button class="mvi" type="button" data-d="1" aria-label="Move down">↓</button>'+
+          '<button class="mvi ok" type="button" aria-label="Done moving">✓</button>';
+        mv.querySelector('[data-d="-1"]').onclick=function(){moveHab(h.id,-1);};
+        mv.querySelector('[data-d="1"]').onclick=function(){moveHab(h.id,1);};
+        mv.querySelector(".ok").onclick=function(){moveId=null;render();};
+        el.appendChild(mv);
+      } else {
+        var lp=null;
+        el.addEventListener("pointerdown",function(e){
+          if(e.target.closest("button"))return;
+          lp=setTimeout(function(){moveId=h.id;buzz(18);render();},450);
+        });
+        ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+          el.addEventListener(ev,function(){clearTimeout(lp);});
+        });
+      }
       box.appendChild(el);
     });
   });
@@ -904,7 +969,7 @@ $("impf").onchange=function(e){
     try{var s=JSON.parse(r.result);
       if(s&&s.habits&&s.log){S=s;
         S.habits.forEach(function(h){if(h.wk==null)h.wk=7;if(h.rem==null)h.rem="";if(!h.t)h.t="check";if(!h.g)h.g=DEFG[h.id]||"study";});
-        if(!s.cnt)S.cnt={}; if(!s.tas)S.tas={}; if(!s.mood)S.mood={};
+        if(!s.cnt)S.cnt={}; if(!s.tas)S.tas={}; if(!s.mood)S.mood={}; if(S.tasProf==null)S.tasProf=0;
         save();render();toast("Routine restored");}
       else toast("Bad backup file");
     }catch(err){toast("Could not read that file");}

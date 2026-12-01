@@ -1014,7 +1014,10 @@ function qLoad(cb){
   }).then(function(d){
     QD=d;qBuildSel();cb();
   }).catch(function(){
-    $("qlist").innerHTML='<div class="qload">Download fail hua — connection check karke dobara tap karo.<br><br><button class="qnb" id="qloadbtn" type="button">⬇ Retry</button></div>';
+    var off=(navigator.onLine===false)?" Internet off lag raha hai — WiFi/data on karo.":"";
+    $("qlist").innerHTML='<div class="qload">Download fail hua — connection check karke dobara tap karo.'+off+
+      '<br><br><button class="qnb" id="qloadbtn" type="button">⬇ Retry</button>'+
+      '<br><br><a href="https://arbazx1407.github.io/azzroutine/" target="_blank" rel="noopener" style="font:800 11px var(--f);color:var(--cy)">Live site par kholo (browser me) ↗</a></div>';
     $("qloadbtn").onclick=function(){qLoad(cb);};
   });
 }
@@ -1076,7 +1079,10 @@ qTogLabel();
 /* ---- Hadees reader ---- */
 var HD=null,HOD=null,HBM={},HSC={},HBK=null,HSEC=-1;
 function hFail(msg){
-  $("hlist").innerHTML='<div class="qload">'+msg+'<br><br><button class="qnb" id="hloadbtn2" type="button">⬇ Retry</button></div>';
+  var off=(navigator.onLine===false)?" Internet off lag raha hai — WiFi/data on karo.":"";
+  $("hlist").innerHTML='<div class="qload">'+msg+off+
+    '<br><br><button class="qnb" id="hloadbtn2" type="button">⬇ Retry</button>'+
+    '<br><br><a href="https://arbazx1407.github.io/azzroutine/" target="_blank" rel="noopener" style="font:800 11px var(--f);color:var(--cy)">Live site par kholo (browser me) ↗</a></div>';
   $("hloadbtn2").onclick=function(){hLoad();};
 }
 function hFetch(u,cb){

@@ -180,6 +180,16 @@ form.add input[name=nm]{flex:1;min-width:140px}
 .yleg .ycell{display:inline-block;width:10px;height:10px}
 #micbtn.on{background:var(--rd);border-color:var(--rd);color:#fff;animation:pulse 1.1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 9px rgba(225,29,72,.16)}}
+/* ---- crisp inline SVG icon set ---- */
+.ic{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+.btn .ic{margin-right:3px}
+.slot .ic{width:14px;height:14px;vertical-align:-2px}
+.brand .ic{width:25px;height:25px;vertical-align:-6px;color:var(--cy);margin-right:5px}
+.chip .ic{width:14px;height:14px;vertical-align:-2px}
+.mt .ic{width:13px;height:13px;vertical-align:-2px}
+.review .ic{width:15px;height:15px;vertical-align:-2px}
+.deen .ic,.tasname .ic{width:15px;height:15px;vertical-align:-2px}
 body.dark{--bg:#0a1420;--glass:rgba(15,29,46,.72);--glass2:rgba(21,38,58,.92);
   --line:rgba(125,211,252,.16);--line2:rgba(125,211,252,.36);
   --ink:#e8f3fb;--ink2:#bcd6e9;--mut:#82a6c0;
@@ -201,8 +211,8 @@ body.dark .whead .wtog{color:#7dd3fc;background:rgba(56,189,248,.14);border-colo
 <body>
 <div class="wrap">
   <header>
-    <div class="brand">Azz Routine<small>daily habit deck</small></div>
-    <button class="btn" id="darkbtn" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
+    <div class="brand"><span id="logoic"></span>Azz Routine<small>daily habit deck</small></div>
+    <button class="btn" id="darkbtn" type="button" title="Toggle dark mode" aria-label="Toggle dark mode"></button>
     <div class="ringbox" id="ringbox" title="Today's completion">
       <svg width="64" height="64" viewBox="0 0 64 64">
         <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(12,74,110,.14)" stroke-width="7"/>
@@ -221,7 +231,7 @@ body.dark .whead .wtog{color:#7dd3fc;background:rgba(56,189,248,.14);border-colo
   </div>
   <div class="review" id="review"></div>
   <div class="deen" id="deen">
-    <div class="dt dhead">🕌 Deen panel · Bhilwara<button class="asrtog" id="asrbtn" type="button" title="Asr calculation: Standard (Shafi'i) or Hanafi">Asr: Standard</button></div>
+    <div class="dt dhead"><span id="dtxt">Deen panel · Bhilwara</span><button class="asrtog" id="asrbtn" type="button" title="Asr calculation: Standard (Shafi'i) or Hanafi">Asr: Standard</button></div>
     <div class="ptgrid" id="ptgrid"></div>
     <div class="deenrow">
       <span class="nextline" id="nextline"></span>
@@ -230,7 +240,7 @@ body.dark .whead .wtog{color:#7dd3fc;background:rgba(56,189,248,.14);border-colo
     <div class="tas">
       <button class="tasbtn" id="tasbtn" type="button" aria-label="Tasbih counter">0</button>
       <div class="tasinfo">
-        <div class="tasname" id="tasname">SubhanAllah</div>
+        <div class="tasname"><span id="tasic"></span> <span id="tasname">SubhanAllah</span></div>
         <div class="tasbar"><i id="tasbar" style="width:0%"></i></div>
         <div class="tasmeta"><span id="tasround">round 0</span><span id="tastoday">today 0</span></div>
       </div>
@@ -284,8 +294,29 @@ body.dark .whead .wtog{color:#7dd3fc;background:rgba(56,189,248,.14);border-colo
 var KEY="azzroutine_v2";
 var COLS=["#0ea5e9","#059669","#b45309","#7c3aed","#e11d48","#0d9488"];
 var SLOTS=["Morning","Afternoon","Evening","Night"];
-var SLOT_EMO={Morning:"🌅",Afternoon:"☀️",Evening:"🌇",Night:"🌙"};
-var GROUPS=[{k:"all",l:"All"},{k:"deen",l:"🕌 Deen"},{k:"study",l:"📚 Study"},{k:"health",l:"💪 Health"}];
+var SLOT_IC={Morning:"sunrise",Afternoon:"sun",Evening:"sunset",Night:"moon"};
+var GROUPS=[{k:"all",l:"All",i:"layers"},{k:"deen",l:"Deen",i:"mosque"},{k:"study",l:"Study",i:"book"},{k:"health",l:"Health",i:"leaf"}];
+var IC={
+ sunrise:'<path d="M12 2v6"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+ sunset:'<path d="M12 8V2"/><path d="m8 4 4 4 4-4"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="M16 18a4 4 0 0 0-8 0"/>',
+ moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+ mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
+ download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+ upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+ cal:'<rect x="3" y="4" width="18" height="17" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 15 2 2 4-4"/>',
+ flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+ act:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+ mosque:'<path d="M12 2c1 2.5 5 3.8 5 7H7c0-3.2 4-4.5 5-7z"/><path d="M5 21v-9h14v9"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/><path d="M3 21V10"/><path d="M21 21V10"/>',
+ book:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+ leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/>',
+ beads:'<circle cx="12" cy="4.5" r="1.8"/><circle cx="18.5" cy="8" r="1.8"/><circle cx="18.5" cy="15" r="1.8"/><circle cx="12" cy="19.5" r="1.8"/><circle cx="5.5" cy="15" r="1.8"/><circle cx="5.5" cy="8" r="1.8"/>',
+ layers:'<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+ logo:'<circle cx="12" cy="13" r="8" stroke-dasharray="38 12"/><path d="m18.5 2 .9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z"/>'
+};
+function ic(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||"")+'</svg>';}
 var DEFG={h1:"deen",h2:"deen",h9:"deen",h3:"study",h4:"study",h5:"study",h7:"study",h6:"health",h8:"health",h10:"health"};
 var LAT=25.3468, LNG=74.6412;               /* Bhilwara, Rajasthan */
 var ASRF=(function(){try{return localStorage.getItem("azz_asr")==="hanafi"?2:1;}catch(e){return 1;}})();
@@ -523,7 +554,7 @@ function renderChips(){
     var el=document.createElement("button");
     el.type="button";
     el.className="chip"+(filterG===g.k?" on":"");
-    el.textContent=g.l+" · "+n;
+    el.innerHTML=ic(g.i)+" "+g.l+" · "+n;
     el.onclick=function(){filterG=g.k;render();};
     c.appendChild(el);
   });
@@ -540,12 +571,12 @@ function renderReview(){
   });
   var perfect=0;days.forEach(function(ds){if(dayPct(ds)>=1)perfect++;});
   var tas=0;days.forEach(function(ds){if(S.tas[ds])tas+=S.tas[ds].total||0;});
-  $("review").innerHTML='<div class="rt">📊 Week review</div>'+
+  $("review").innerHTML='<div class="rt">'+ic("chart")+' Week review</div>'+
     '<div class="rr"><span>Completion (7 days)</span><b>'+Math.round(weekScore()*100)+'%</b></div>'+
     '<div class="rr"><span>Perfect days</span><b>'+perfect+'/7</b></div>'+
     (best?'<div class="rr"><span>Strongest habit</span><b>'+best.emo+' '+best._w7+'/7</b></div>':'')+
     (worst&&worst!==best?'<div class="rr"><span>Needs love</span><b>'+worst.emo+' '+worst._w7+'/7</b></div>':'')+
-    (tas?'<div class="rr"><span>Tasbih this week</span><b>📿 '+tas+'</b></div>':'');
+    (tas?'<div class="rr"><span>Tasbih this week</span><b>'+ic("beads")+' '+tas+'</b></div>':'');
 }
 function renderCal(){
   var w=$("week");w.innerHTML="";
@@ -606,7 +637,7 @@ function render(){
     var hs=S.habits.filter(function(h){return h.slot===sl&&(filterG==="all"||h.g===filterG);});
     if(!hs.length)return;
     var h2=document.createElement("div");h2.className="slot";
-    h2.textContent=SLOT_EMO[sl]+" "+sl;box.appendChild(h2);
+    h2.innerHTML=ic(SLOT_IC[sl])+" "+sl;box.appendChild(h2);
     hs.forEach(function(h){
       var done=doneOn(h.id,view);
       var el=document.createElement("div");
@@ -616,10 +647,10 @@ function render(){
       var dots="";
       for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);
         dots+='<i class="'+(doneOn(h.id,iso(d))?"y":"")+'"></i>';}
-      var gtag=h.g==="deen"?"🕌":h.g==="health"?"🌿":"📚";
-      var meta=gtag+' · <span class="flame">🔥 '+streak(h.id)+'d</span> · '+
-        '<span class="strb">💪 '+Math.round(strength(h.id)*100)+'%</span> · '+
-        (h.wk>=7?"daily":h.wk+"×/wk")+(h.rem?" · ⏰ "+h.rem:"");
+      var gtag=ic(h.g==="deen"?"mosque":h.g==="health"?"leaf":"book");
+      var meta=gtag+' · <span class="flame">'+ic("flame")+' '+streak(h.id)+'d</span> · '+
+        '<span class="strb">'+ic("act")+' '+Math.round(strength(h.id)*100)+'%</span> · '+
+        (h.wk>=7?"daily":h.wk+"×/wk")+(h.rem?" · "+ic("clock")+" "+h.rem:"");
       var right;
       if(h.t==="count"){
         var cn=cntOf(h.id,view);
@@ -673,14 +704,27 @@ function render(){
   $("todaybtn").style.display=view===today()?"none":"";
 }
 $("wtog").onclick=function(){calMode=(calMode+1)%3;render();};
+function setDarkIcon(on){$("darkbtn").innerHTML=ic(on?"sun":"moon");}
 $("darkbtn").onclick=function(){
   var on=document.body.classList.toggle("dark");
   try{localStorage.setItem("azzroutine_dark",on?"1":"0");}catch(e){}
-  $("darkbtn").textContent=on?"☀️":"🌙";
+  setDarkIcon(on);
 };
 if(localStorage.getItem("azzroutine_dark")==="1"){
-  document.body.classList.add("dark");$("darkbtn").textContent="☀️";
+  document.body.classList.add("dark");
 }
+function setIcons(){
+  setDarkIcon(document.body.classList.contains("dark"));
+  $("todaybtn").innerHTML=ic("cal")+" Today";
+  $("micbtn").innerHTML=ic("mic")+" Voice";
+  $("instbtn").innerHTML=ic("download")+" Install";
+  $("expbtn").innerHTML=ic("download")+" Backup";
+  $("impbtn").innerHTML=ic("upload")+" Restore";
+  $("dtxt").innerHTML=ic("mosque")+" Deen panel · Bhilwara";
+  $("logoic").innerHTML=ic("logo");
+  $("tasic").innerHTML=ic("beads");
+}
+setIcons();
 $("asrbtn").onclick=function(){
   var toHanafi=ASRF===1;
   ASRF=toHanafi?2:1;

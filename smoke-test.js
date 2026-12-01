@@ -38,6 +38,12 @@ setTimeout(()=>{
     click(q("#darkbtn")); click(q("#darkbtn"));
     // fullscreen open/close
     click(q("#qloadbtn"));
+    click(q("#hloadbtn"));
+    click(q("#hback"));
+    click(q("#hprev"));
+    click(q("#hnext"));
+    console.log("hadees btns: survived");
+
     click(q("#qtog"));
     click(q("#qtog"));
     console.log("quran btns: survived");

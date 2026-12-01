@@ -187,7 +187,7 @@ body.dark .ycell.p0{background:rgba(125,211,252,.1)}
 .hab.done{background:var(--card2);border-color:rgba(5,150,105,.4)}
 .hab .emo{font-size:21px;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;flex:none;
   background:var(--hc);border:1px solid var(--line)}
-.hab .nm{font:800 14.5px/1.25 var(--fb);color:var(--ink)}
+.hab .nm{font:800 14.5px/1.25 var(--fb);color:var(--ink);cursor:pointer}
 .hab.done .nm{color:var(--mut);text-decoration:line-through;text-decoration-color:rgba(5,150,105,.55)}
 .hab .mt{font:700 10.5px var(--f);color:var(--mut);display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:1px}
 .mt .ic{width:12px;height:12px}
@@ -241,6 +241,22 @@ body.dark .cbar{background:rgba(125,211,252,.14)}
 /* ---- svg icons ---- */
 .ic{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;
   stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+/* ---- history sheet ---- */
+.sheetbg{position:fixed;inset:0;background:rgba(4,18,32,.45);z-index:70}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100vw);
+  background:var(--card2);border-radius:24px 24px 0 0;padding:16px 16px 24px;z-index:71;
+  box-shadow:0 -12px 40px rgba(10,37,64,.3)}
+.shd{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font:800 16px var(--fb);color:var(--ink);margin:0 0 12px}
+.shgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:0 0 12px}
+.shc{aspect-ratio:1;border-radius:6px;background:rgba(12,74,110,.09)}
+body.dark .shc{background:rgba(125,211,252,.1)}
+.shc.y{background:linear-gradient(135deg,#34d399,#059669)}
+.shstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.shs{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center}
+.shs b{display:block;font:800 16px var(--fb);color:var(--ink)}
+.shs span{font:700 9px var(--f);text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 /* ---- toast / confetti ---- */
 #confx{position:fixed;inset:0;pointer-events:none;z-index:60}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(16px);opacity:0;
@@ -355,6 +371,12 @@ body.dark .cbar{background:rgba(125,211,252,.14)}
   <button class="btn" id="instbtn" type="button" hidden></button>
   <input type="file" id="impf" accept="application/json" hidden>
 </div>
+<div class="sheetbg" id="sheetbg" hidden></div>
+<div class="sheet" id="sheet" hidden>
+  <div class="shd"><span id="shtitle"></span><button class="mvi ok" id="shclose" type="button" aria-label="Close">✕</button></div>
+  <div class="shgrid" id="shgrid"></div>
+  <div class="shstats" id="shstats"></div>
+</div>
 <canvas id="confx"></canvas>
 <div class="toast" id="toast"></div>
 <script>
@@ -438,6 +460,27 @@ function addCnt(hid,d,n){
   save();
 }
 function byId(hid){for(var i=0;i<S.habits.length;i++)if(S.habits[i].id===hid)return S.habits[i];return null;}
+function openSheet(h){
+  $("shtitle").textContent=h.emo+" "+h.nm;
+  var g=$("shgrid");g.innerHTML="";
+  var done30=0;
+  for(var i=29;i>=0;i--){
+    var d=new Date();d.setDate(d.getDate()-i);var ds=iso(d);
+    var y=doneOn(h.id,ds);if(y)done30++;
+    var el=document.createElement("div");
+    el.className="shc"+(y?" y":"");
+    el.title=ds+(y?" ✓":"");
+    g.appendChild(el);
+  }
+  $("shstats").innerHTML=
+    '<div class="shs"><b>'+done30+'/30</b><span>last 30 days</span></div>'+
+    '<div class="shs"><b>🔥 '+streak(h.id)+'</b><span>day streak</span></div>'+
+    '<div class="shs"><b>'+Math.round(strength(h.id)*100)+'%</b><span>strength</span></div>';
+  $("sheet").hidden=false;$("sheetbg").hidden=false;
+}
+function closeSheet(){$("sheet").hidden=true;$("sheetbg").hidden=true;}
+$("shclose").onclick=closeSheet;
+$("sheetbg").onclick=closeSheet;
 var editId=null;
 function openEdit(h){
   editId=h.id;moveId=null;
@@ -835,6 +878,7 @@ function render(){
         '<div class="mt">'+meta+(h.t==="count"?" · "+h.unit:"")+'</div><div class="dots">'+dots+'</div></div>'+
         right+
         '<button class="del" type="button" aria-label="Delete habit">✕</button>';
+      el.querySelector(".nm").onclick=function(){openSheet(h);};
       var tk=el.querySelector(".tick");
       if(tk)tk.onclick=function(){
         var was=doneOn(h.id,view);
@@ -1060,6 +1104,22 @@ $("impf").onchange=function(e){
 };
 setInterval(function(){
   renderDeen();
+  if("Notification" in window&&Notification.permission==="granted"){
+    var now2=new Date(), nowH2=now2.getHours()+now2.getMinutes()/60+now2.getSeconds()/3600;
+    var ptz=PTMODE==="masjid"?MT_A:prayerTimes(now2);
+    ["Fajr","Dhuhr","Asr","Maghrib","Isha"].forEach(function(nm2){
+      var tm=ptz[nm2];if(tm==null)return;
+      if(Math.floor(nowH2*60)===Math.floor(tm*60)){
+        var k2="az"+nm2+today();
+        if(!notified[k2]){
+          notified[k2]=1;
+          var jx=PTMODE==="masjid"&&MT_J[nm2]!==MT_A[nm2]?" Jamaat "+fmtH(MT_J[nm2]):"";
+          try{new Notification("🕌 "+nm2+" azaan — "+LOC[LI].n,{body:"Time to pray."+jx});}catch(e){}
+          buzz([60,40,60]);
+        }
+      }
+    });
+  }
   if(!("Notification" in window)||Notification.permission!=="granted")return;
   var d=new Date(), now=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
   S.habits.forEach(function(h){
@@ -1078,6 +1138,7 @@ IC.check='<polyline points="20 6 9 17 4 12"/>';
 function updateGreet(){
   var h=new Date().getHours();
   var g=h<4?"Qiyam time 🌌":h<12?"Good morning 🌅":h<17?"Good afternoon ☀️":h<20?"Good evening 🌇":"Rest well 🌙";
+  if(new Date().getDay()===5)g+=" · Jummah Mubarak 🕌";
   $("greet").textContent="Assalamu Alaikum · "+g;
 }
 var _render0=render;
@@ -1096,6 +1157,13 @@ setStatIcons();
 updateGreet();
 if(!S.seen)$("tips").hidden=false;
 $("tipok").onclick=function(){S.seen=1;save();$("tips").hidden=true;};
+if("Notification" in window&&Notification.permission==="default"){
+  var askOnce=function(){
+    try{Notification.requestPermission();}catch(e){}
+    document.removeEventListener("pointerdown",askOnce);
+  };
+  document.addEventListener("pointerdown",askOnce,{once:true});
+}
 })();
 
 </script>

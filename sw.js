@@ -1,5 +1,5 @@
 /* Azz Routine offline service worker — cache-first with background refresh */
-var C = "azzroutine-v6";
+var C = "azzroutine-v8b";
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(C).then(function (c) {
     return c.addAll(["./", "index.html", "manifest.webmanifest", "icon.svg"]);

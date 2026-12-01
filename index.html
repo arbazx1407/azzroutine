@@ -278,10 +278,13 @@ body.dark .cbar{background:rgba(125,211,252,.14)}
 .shc{aspect-ratio:1;border-radius:6px;background:rgba(12,74,110,.09)}
 body.dark .shc{background:rgba(125,211,252,.1)}
 .shc.y{background:linear-gradient(135deg,#34d399,#059669)}
-.shstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.shs{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center}
-.shs b{display:block;font:800 16px var(--fb);color:var(--ink)}
-.shs span{font:700 9px var(--f);text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.shstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.shs{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center}
+.shs b{display:block;font:800 15px var(--fb);color:var(--ink)}
+.shs span{font:700 8.5px var(--f);text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.shwk{grid-column:1/-1;font:700 11px var(--f);color:var(--mut);text-align:center}
+.shact{grid-column:1/-1;display:flex;gap:8px}
+.shact .btn{flex:1;justify-content:center}
 :focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 /* ---- entrance polish ---- */
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -315,6 +318,7 @@ body.boot .hab{animation:rise .4s both}
 <div class="wrap">
   <header>
     <div class="brand"><span id="logoic"></span><span>Azz Routine<small>daily habit deck</small></span></div>
+    <button class="hbtn" id="sndbtn" type="button" title="Sound effects" aria-label="Toggle sound effects"></button>
     <button class="hbtn" id="darkbtn" type="button" title="Toggle dark mode" aria-label="Toggle dark mode"></button>
     <div class="ringbox" id="ringbox" title="Today's completion">
       <svg width="60" height="60" viewBox="0 0 64 64">
@@ -443,7 +447,7 @@ var KEY="azzroutine_v2";
 var COLS=["#0ea5e9","#059669","#b45309","#7c3aed","#e11d48","#0d9488"];
 var SLOTS=["Morning","Afternoon","Evening","Night"];
 var SLOT_IC={Morning:"sunrise",Afternoon:"sun",Evening:"sunset",Night:"moon"};
-var GROUPS=[{k:"all",l:"All",i:"layers"},{k:"deen",l:"Deen",i:"mosque"},{k:"study",l:"Study",i:"book"},{k:"health",l:"Health",i:"leaf"}];
+var GROUPS=[{k:"all",l:"All",i:"layers"},{k:"deen",l:"Deen",i:"mosque"},{k:"study",l:"Study",i:"book"},{k:"health",l:"Health",i:"leaf"},{k:"arch",l:"Archived",i:"clock"}];
 var IC={
  sunrise:'<path d="M12 2v6"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
@@ -462,8 +466,25 @@ var IC={
  leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/>',
  beads:'<circle cx="12" cy="4.5" r="1.8"/><circle cx="18.5" cy="8" r="1.8"/><circle cx="18.5" cy="15" r="1.8"/><circle cx="12" cy="19.5" r="1.8"/><circle cx="5.5" cy="15" r="1.8"/><circle cx="5.5" cy="8" r="1.8"/>',
  layers:'<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
- logo:'<circle cx="12" cy="13" r="8" stroke-dasharray="38 12"/><path d="m18.5 2 .9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z"/>'
+ logo:'<circle cx="12" cy="13" r="8" stroke-dasharray="38 12"/><path d="m18.5 2 .9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z"/>',
+ vol:'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
+ volx:'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>'
 };
+var SND=(function(){try{return localStorage.getItem("azz_snd")!=="0";}catch(e){return true;}})();
+var AC=null;
+function blip(f,d){
+  if(!SND)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.type="sine";o.frequency.value=f;
+    g.gain.setValueAtTime(.045,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.07));
+    o.connect(g);g.connect(AC.destination);
+    o.start();o.stop(AC.currentTime+(d||.07)+.02);
+  }catch(e){}
+}
 function ic(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||"")+'</svg>';}
 var DEFG={h1:"deen",h2:"deen",h9:"deen",h3:"study",h4:"study",h5:"study",h7:"study",h6:"health",h8:"health",h10:"health"};
 var LOC=[{n:"Bijainagar",lat:25.9268,lng:74.6506},   /* Ajmer dist, PIN 305624 */
@@ -517,8 +538,21 @@ function addCnt(hid,d,n){
   save();
 }
 function byId(hid){for(var i=0;i<S.habits.length;i++)if(S.habits[i].id===hid)return S.habits[i];return null;}
+function bestStreak(hid){
+  var ds=Object.keys(S.log).filter(function(d){return S.log[d][hid];}).sort();
+  var best=0,run=0,prev=null;
+  ds.forEach(function(d){
+    if(prev){
+      var pd=new Date(prev+"T00:00:00"), cd=new Date(d+"T00:00:00");
+      run=(cd-pd===86400000)?run+1:1;
+    } else run=1;
+    if(run>best)best=run;
+    prev=d;
+  });
+  return Math.max(best,streak(hid));
+}
 function openSheet(h){
-  $("shtitle").textContent=h.emo+" "+h.nm;
+  $("shtitle").textContent=h.emo+" "+h.nm+(h.arch?" (archived)":"");
   var g=$("shgrid");g.innerHTML="";
   var done30=0;
   for(var i=29;i>=0;i--){
@@ -529,10 +563,25 @@ function openSheet(h){
     el.title=ds+(y?" ✓":"");
     g.appendChild(el);
   }
+  var n7=0;for(var k=0;k<7;k++){var dd=new Date();dd.setDate(dd.getDate()-k);if(doneOn(h.id,iso(dd)))n7++;}
   $("shstats").innerHTML=
     '<div class="shs"><b>'+done30+'/30</b><span>last 30 days</span></div>'+
-    '<div class="shs"><b>🔥 '+streak(h.id)+'</b><span>day streak</span></div>'+
-    '<div class="shs"><b>'+Math.round(strength(h.id)*100)+'%</b><span>strength</span></div>';
+    '<div class="shs"><b>'+streak(h.id)+'</b><span>streak</span></div>'+
+    '<div class="shs"><b>'+bestStreak(h.id)+'</b><span>best ever</span></div>'+
+    '<div class="shs"><b>'+Math.round(strength(h.id)*100)+'%</b><span>strength</span></div>'+
+    '<div class="shwk">This week '+n7+'/'+h.wk+' · '+(h.t==="count"?h.goal+" "+h.unit+"/day":("daily tick"))+'</div>'+
+    '<div class="shact"><button class="btn" id="sharch" type="button">'+(h.arch?"Restore":"Archive")+'</button>'+
+    '<button class="btn" id="shdel" type="button">Delete</button></div>';
+  $("sharch").onclick=function(){
+    h.arch=!h.arch;save();closeSheet();render();
+    toast(h.arch?"Archived — find it in the Archived chip":"Restored to "+h.slot);
+  };
+  $("shdel").onclick=function(){
+    if(confirm("Delete \""+h.nm+"\" and its history?")){
+      S.habits=S.habits.filter(function(x){return x.id!==h.id;});
+      save();closeSheet();render();
+    }
+  };
   $("sheet").hidden=false;$("sheetbg").hidden=false;
 }
 function closeSheet(){$("sheet").hidden=true;$("sheetbg").hidden=true;}
@@ -567,7 +616,8 @@ function strength(hid){
   for(i=0;i<days.length;i++){s=s*0.97+(doneOn(hid,days[i])?0.03:0);}
   return Math.min(1,s);
 }
-function dailyHabits(){return S.habits.filter(function(h){return h.wk>=7;});}
+function activeHabits(){return S.habits.filter(function(h){return !h.arch;});}
+function dailyHabits(){return activeHabits().filter(function(h){return h.wk>=7;});}
 function perfectStreak(){
   var hs=dailyHabits();if(!hs.length)hs=S.habits;
   if(!hs.length)return 0;
@@ -578,18 +628,20 @@ function perfectStreak(){
   return n;
 }
 function dayPct(ds){
-  if(!S.habits.length)return 0;
-  var n=0;for(var i=0;i<S.habits.length;i++)if(doneOn(S.habits[i].id,ds))n++;
-  return n/S.habits.length;
+  var hs=activeHabits();
+  if(!hs.length)return 0;
+  var n=0;for(var i=0;i<hs.length;i++)if(doneOn(hs[i].id,ds))n++;
+  return n/hs.length;
 }
 function weekScore(){
-  if(!S.habits.length)return 0;
+  var hs=activeHabits();
+  if(!hs.length)return 0;
   var tot=0;
-  S.habits.forEach(function(h){
+  hs.forEach(function(h){
     var n=0;for(var i=0;i<7;i++){var d=new Date();d.setDate(d.getDate()-i);if(doneOn(h.id,iso(d)))n++;}
     tot+=Math.min(1,n/h.wk);
   });
-  return tot/S.habits.length;
+  return tot/hs.length;
 }
 var $=function(id){return document.getElementById(id);};
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");
@@ -741,9 +793,10 @@ function tapTas(){
     st.i=(st.i+1)%q.length; st.c=0;
     if(st.i===0)st.rounds++;
     toast(cur.n+" complete ✓");
+    blip(990,.1);setTimeout(function(){blip(1320,.12);},110);
     var fs=$("tasfs");fs.classList.add("flash");
     setTimeout(function(){fs.classList.remove("flash");},350);
-  } else buzz(12);
+  } else {buzz(12);blip(620,.04);}
   save(); renderTas();
 }
 function undoTas(){
@@ -876,7 +929,9 @@ function renderMood(){
 function renderChips(){
   var c=$("chips");c.innerHTML="";
   GROUPS.forEach(function(g){
-    var n=g.k==="all"?S.habits.length:S.habits.filter(function(h){return h.g===g.k;}).length;
+    var n=g.k==="all"?activeHabits().length:
+        g.k==="arch"?S.habits.filter(function(h){return h.arch;}).length:
+        activeHabits().filter(function(h){return h.g===g.k;}).length;
     var el=document.createElement("button");
     el.type="button";
     el.className="chip"+(filterG===g.k?" on":"");
@@ -889,7 +944,7 @@ function renderReview(){
   var days=[],i;
   for(i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(iso(d));}
   var best=null,worst=null;
-  S.habits.forEach(function(h){
+  activeHabits().forEach(function(h){
     var n=0;days.forEach(function(ds){if(doneOn(h.id,ds))n++;});
     h._w7=n;
     if(!best||n>best._w7)best=h;
@@ -897,7 +952,7 @@ function renderReview(){
   });
   var perfect=0,checks=0;
   days.forEach(function(ds){if(dayPct(ds)>=1)perfect++;
-    S.habits.forEach(function(h){if(doneOn(h.id,ds))checks++;});});
+    activeHabits().forEach(function(h){if(doneOn(h.id,ds))checks++;});});
   var tas=0;days.forEach(function(ds){if(S.tas[ds])tas+=S.tas[ds].total||0;});
   $("review").innerHTML='<div class="rt">'+ic("chart")+' Week review'+
     '<button class="shr" id="csvbtn" type="button">CSV</button>'+
@@ -1028,7 +1083,11 @@ function render(){
   renderDeen(); renderTas(); renderCal(); renderChips(); renderReview(); renderMood();
   var box=$("slots");box.innerHTML="";
   SLOTS.forEach(function(sl){
-    var hs=S.habits.filter(function(h){return h.slot===sl&&(filterG==="all"||h.g===filterG);});
+    var hs=S.habits.filter(function(h){
+      if(h.slot!==sl)return false;
+      if(filterG==="arch")return !!h.arch;
+      return !h.arch&&(filterG==="all"||h.g===filterG);
+    });
     if(!hs.length)return;
     var h2=document.createElement("div");h2.className="slot";
     h2.innerHTML=ic(SLOT_IC[sl])+" "+sl;box.appendChild(h2);
@@ -1065,15 +1124,16 @@ function render(){
       var tk=el.querySelector(".tick");
       if(tk)tk.onclick=function(){
         var was=doneOn(h.id,view);
+        /* sound hook above */
         setDone(h.id,view,!was);
-        buzz(was?8:14);
-        if(!was&&view===today()&&dayPct(today())>=1){confetti();toast("Perfect day! Every habit done 🔥");}
+        buzz(was?8:14);blip(was?520:880);
+        if(!was&&view===today()&&dayPct(today())>=1){confetti();blip(880,.09);setTimeout(function(){blip(1100,.09);},100);setTimeout(function(){blip(1320,.14);},200);toast("Perfect day! Every habit done 🔥");}
         render();
       };
       var pl=el.querySelector(".plus");
       if(pl)pl.onclick=function(){
-        addCnt(h.id,view,1); buzz(12);
-        if(cntOf(h.id,view)===h.goal){buzz([40,40,40]);toast(h.emo+" "+h.nm+" target complete!");}
+        addCnt(h.id,view,1); buzz(12); blip(660,.05);
+        if(cntOf(h.id,view)===h.goal){buzz([40,40,40]);blip(990,.1);setTimeout(function(){blip(1320,.12);},110);toast(h.emo+" "+h.nm+" target complete!");}
         render();
       };
       var mn=el.querySelector(".minus");
@@ -1107,13 +1167,13 @@ function render(){
       box.appendChild(el);
     });
   });
-  if(!box.children.length)box.innerHTML='<div class="stat" style="grid-column:1/-1">No habits in this group yet — tap “+ New habit”.</div>';
-  var p=dayPct(view), n=0;
-  S.habits.forEach(function(h){if(doneOn(h.id,view))n++;});
+  if(!box.children.length)box.innerHTML='<div class="stat" style="grid-column:1/-1">'+(filterG==="arch"?"Nothing archived yet.":"No habits in this group yet — tap “+ New habit”.")+'</div>';
+  var p=dayPct(view), n=0, act=activeHabits();
+  act.forEach(function(h){if(doneOn(h.id,view))n++;});
   $("ringpct").textContent=Math.round(p*100)+"%";
   $("ringfg").style.strokeDashoffset=String(169.6*(1-p));
   $("ringbox").title=(view===today()?"Today":view)+" — "+Math.round(p*100)+"% done";
-  $("stToday").textContent=n+"/"+S.habits.length;
+  $("stToday").textContent=n+"/"+act.length;
   $("stPerfect").textContent=perfectStreak();
   $("stWeek").textContent=Math.round(weekScore()*100)+"%";
   var st=0;S.habits.forEach(function(h){st+=strength(h.id);});
@@ -1324,6 +1384,14 @@ setInterval(function(){
         }
       }
     });
+    var nn=String(now2.getHours()).padStart(2,"0")+":"+String(now2.getMinutes()).padStart(2,"0");
+    if(nn==="21:30"&&!notified["refl"+today()]){
+      var pend=activeHabits().filter(function(h){return !doneOn(h.id,today());}).length;
+      if(pend>0){
+        notified["refl"+today()]=1;
+        try{new Notification("🌙 Night check — "+pend+" habit"+(pend>1?"s":"")+" pending",{body:"One tap now keeps the streak alive 🔥"});}catch(e){}
+      }
+    }
   }
   if(!("Notification" in window)||Notification.permission!=="granted")return;
   var d=new Date(), now=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
@@ -1357,7 +1425,15 @@ function setStatIcons(){
   $("expbtn").innerHTML=ic("download")+'<span class="lbl">Backup</span>';
   $("impbtn").innerHTML=ic("upload")+'<span class="lbl">Restore</span>';
   $("addbtn").innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span class="lbl">New</span>';
+  $("sndbtn").innerHTML=ic(SND?"vol":"volx");
 }
+$("sndbtn").onclick=function(){
+  SND=!SND;
+  try{localStorage.setItem("azz_snd",SND?"1":"0");}catch(e){}
+  $("sndbtn").innerHTML=ic(SND?"vol":"volx");
+  if(SND)blip(880);
+  toast("Sounds "+(SND?"on":"off"));
+};
 setStatIcons();
 updateGreet();
 setTimeout(function(){document.body.classList.remove("boot");},900);

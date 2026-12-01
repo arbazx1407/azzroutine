@@ -231,7 +231,7 @@ body.dark .whead .wtog{color:#7dd3fc;background:rgba(56,189,248,.14);border-colo
   </div>
   <div class="review" id="review"></div>
   <div class="deen" id="deen">
-    <div class="dt dhead"><span id="dtxt">Deen panel · Bhilwara</span><button class="asrtog" id="asrbtn" type="button" title="Asr calculation: Standard (Shafi'i) or Hanafi">Asr: Standard</button></div>
+    <div class="dt dhead"><span id="dtxt">Deen panel</span><span style="display:flex;gap:6px"><button class="asrtog" id="townbtn" type="button" title="Tap to switch town">Bijainagar</button><button class="asrtog" id="asrbtn" type="button" title="Asr calculation: Standard (Shafi'i) or Hanafi">Asr: Standard</button></span></div>
     <div class="ptgrid" id="ptgrid"></div>
     <div class="deenrow">
       <span class="nextline" id="nextline"></span>
@@ -318,7 +318,10 @@ var IC={
 };
 function ic(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||"")+'</svg>';}
 var DEFG={h1:"deen",h2:"deen",h9:"deen",h3:"study",h4:"study",h5:"study",h7:"study",h6:"health",h8:"health",h10:"health"};
-var LAT=25.3468, LNG=74.6412;               /* Bhilwara, Rajasthan */
+var LOC=[{n:"Bijainagar",lat:25.9268,lng:74.6506},   /* Ajmer dist, PIN 305624 */
+         {n:"Bhilwara",lat:25.3468,lng:74.6412}];
+var LI=(function(){try{return localStorage.getItem("azz_loc")==="1"?1:0;}catch(e){return 0;}})();
+var LAT=LOC[LI].lat, LNG=LOC[LI].lng;
 var ASRF=(function(){try{return localStorage.getItem("azz_asr")==="hanafi"?2:1;}catch(e){return 1;}})();
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function today(){return iso(new Date());}
@@ -720,11 +723,20 @@ function setIcons(){
   $("instbtn").innerHTML=ic("download")+" Install";
   $("expbtn").innerHTML=ic("download")+" Backup";
   $("impbtn").innerHTML=ic("upload")+" Restore";
-  $("dtxt").innerHTML=ic("mosque")+" Deen panel · Bhilwara";
+  $("dtxt").innerHTML=ic("mosque")+" Deen panel";
   $("logoic").innerHTML=ic("logo");
   $("tasic").innerHTML=ic("beads");
 }
 setIcons();
+$("townbtn").textContent=LOC[LI].n;
+$("townbtn").onclick=function(){
+  LI=(LI+1)%LOC.length;
+  LAT=LOC[LI].lat;LNG=LOC[LI].lng;
+  try{localStorage.setItem("azz_loc",String(LI));}catch(e){}
+  $("townbtn").textContent=LOC[LI].n;
+  renderDeen();
+  toast("Prayer times now for "+LOC[LI].n);
+};
 $("asrbtn").onclick=function(){
   var toHanafi=ASRF===1;
   ASRF=toHanafi?2:1;

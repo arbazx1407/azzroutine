@@ -23,9 +23,11 @@ body{margin:0;font-family:var(--f);font-size:15px;line-height:1.55;color:var(--i
     var(--bg);
   min-height:100vh;-webkit-font-smoothing:antialiased}
 .wrap{max-width:760px;margin:0 auto;padding:18px 14px 96px}
-header{display:flex;align-items:center;gap:14px;padding:6px 2px 14px}
+header{display:flex;align-items:center;gap:14px;padding:6px 2px 10px}
 .brand{font:800 26px var(--fb);letter-spacing:.01em}
 .brand small{display:block;font:700 11px var(--f);color:var(--mut);letter-spacing:.14em;text-transform:uppercase}
+.hijri{font:700 12px var(--f);color:var(--vi);margin:0 0 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hijri b{font:800 13px var(--fb)}
 .ringbox{margin-left:auto;position:relative;width:64px;height:64px;flex:none}
 .ringbox svg{transform:rotate(-90deg)}
 .ringbox b{position:absolute;inset:0;display:grid;place-items:center;font:800 15px var(--fb);color:var(--ink)}
@@ -33,6 +35,40 @@ header{display:flex;align-items:center;gap:14px;padding:6px 2px 14px}
 .stat{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:9px 8px;text-align:center}
 .stat b{display:block;font:800 19px var(--fb)}
 .stat span{font:700 10px var(--f);color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+/* ---- deen panel ---- */
+.deen{background:linear-gradient(140deg,rgba(10,37,64,.94),rgba(21,94,117,.9));border-radius:20px;
+  padding:14px 16px;margin:0 0 14px;color:#eaf6ff;box-shadow:0 16px 40px rgba(10,37,64,.28)}
+.deen .dt{font:800 12px var(--f);letter-spacing:.16em;text-transform:uppercase;color:#7dd3fc;margin:0 0 8px}
+.ptgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 10px}
+.pt{background:rgba(255,255,255,.08);border:1px solid rgba(125,211,252,.25);border-radius:12px;
+  padding:7px 2px;text-align:center}
+.pt .pn{font:800 10px var(--f);letter-spacing:.08em;text-transform:uppercase;color:#bae6fd}
+.pt .pv{font:800 14px var(--fb)}
+.pt.next{background:linear-gradient(120deg,#22d3ee,#0ea5e9);border-color:transparent;color:#04121f;
+  box-shadow:0 8px 22px rgba(34,211,238,.35)}
+.pt.next .pn{color:#083344}
+.deenrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.nextline{font:700 12.5px var(--f);color:#bae6fd}
+.nextline b{color:#fff;font-family:var(--fb);font-size:14px}
+.qib{margin-left:auto;display:flex;align-items:center;gap:8px;font:700 12px var(--f);color:#bae6fd}
+.qib .arrow{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);
+  border:1px solid rgba(125,211,252,.35);display:grid;place-items:center;font-size:17px}
+/* ---- tasbih ---- */
+.tas{display:flex;gap:14px;align-items:center;margin-top:4px;padding-top:12px;
+  border-top:1px dashed rgba(125,211,252,.35)}
+.tasbtn{width:86px;height:86px;border-radius:50%;border:0;flex:none;cursor:pointer;
+  background:radial-gradient(circle at 35% 30%,#67e8f9,#0ea5e9 60%,#0369a1);
+  color:#04121f;font:800 26px var(--fb);box-shadow:0 12px 30px rgba(14,165,233,.4),inset 0 -6px 14px rgba(4,18,31,.25);
+  transition:transform .08s}
+.tasbtn:active{transform:scale(.93)}
+.tasinfo{flex:1;min-width:0}
+.tasname{font:800 15px var(--fb);color:#fff}
+.tasbar{height:7px;border-radius:99px;background:rgba(255,255,255,.14);margin:7px 0 6px;overflow:hidden}
+.tasbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#67e8f9,#22d3ee)}
+.tasmeta{font:700 11.5px var(--f);color:#bae6fd;display:flex;gap:12px;flex-wrap:wrap}
+.tasreset{border:1px solid rgba(125,211,252,.4);background:none;color:#bae6fd;border-radius:999px;
+  font:800 10.5px var(--f);letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;cursor:pointer;min-height:32px}
+/* ---- week / month ---- */
 .whead{display:flex;align-items:center;gap:8px;margin:0 0 6px}
 .whead .wt{font:800 12px var(--f);color:var(--mut);letter-spacing:.16em;text-transform:uppercase}
 .whead .wtog{margin-left:auto;font:800 10.5px var(--f);letter-spacing:.06em;text-transform:uppercase;
@@ -57,6 +93,7 @@ header{display:flex;align-items:center;gap:14px;padding:6px 2px 14px}
 .mcell.p2{background:rgba(14,165,233,.6);color:#04121f}
 .mcell.p3{background:linear-gradient(120deg,#34d399,#059669);color:#04231a;border-color:transparent}
 .mcell.on{outline:2px solid var(--cy);outline-offset:1px}
+/* ---- habits ---- */
 .slot{margin:0 0 6px;font:800 12px var(--f);color:var(--mut);letter-spacing:.16em;text-transform:uppercase;
   display:flex;align-items:center;gap:8px}
 .slot::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -82,6 +119,15 @@ header{display:flex;align-items:center;gap:14px;padding:6px 2px 14px}
 .hab:hover .del,.hab:focus-within .del{opacity:.8}
 .flame{font:800 11px var(--f);color:var(--am)}
 .strb{font:800 11px var(--f);color:var(--vi)}
+.cntwrap{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
+.cntwrap .plus{width:44px;height:44px;border-radius:50%;border:0;background:var(--hd,#0ea5e9);color:#04122b;
+  font:800 20px var(--fb);cursor:pointer;box-shadow:0 8px 18px color-mix(in srgb,var(--hd,#0ea5e9) 40%,transparent)}
+.cntwrap .minus{width:32px;height:32px;border-radius:50%;border:1px solid var(--line2);background:var(--glass2);
+  color:var(--mut);font:800 15px var(--fb);cursor:pointer}
+.cntwrap .cn{font:800 14px var(--fb);min-width:44px;text-align:center}
+.cbar{height:6px;border-radius:99px;background:rgba(12,74,110,.12);margin-top:6px;overflow:hidden}
+.cbar i{display:block;height:100%;border-radius:99px;background:var(--hd,#0ea5e9)}
+/* ---- chrome ---- */
 .addbar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
   background:linear-gradient(180deg,rgba(238,246,251,0),rgba(238,246,251,.9) 30%);display:flex;gap:8px;
   justify-content:center;flex-wrap:wrap;z-index:5}
@@ -101,9 +147,9 @@ form.add input[name=nm]{flex:1;min-width:140px}
   transition:opacity .25s;pointer-events:none;max-width:86vw;text-align:center}
 .toast.on{opacity:1}
 #confx{position:fixed;inset:0;pointer-events:none;z-index:8}
-@media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.ptgrid{grid-template-columns:repeat(3,1fr)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media print{.addbar,.del,.wtog{display:none!important}}
+@media print{.addbar,.del,.wtog,.tasbtn{display:none!important}}
 </style>
 </head>
 <body>
@@ -118,11 +164,29 @@ form.add input[name=nm]{flex:1;min-width:140px}
       </svg><b id="ringpct">0%</b>
     </div>
   </header>
+  <div class="hijri" id="hijri"></div>
   <div class="stats">
     <div class="stat"><b id="stToday">0/0</b><span>today</span></div>
     <div class="stat"><b id="stPerfect">0</b><span>perfect streak</span></div>
     <div class="stat"><b id="stWeek">0%</b><span>7-day score</span></div>
     <div class="stat"><b id="stStrong">0%</b><span>habit strength</span></div>
+  </div>
+  <div class="deen" id="deen">
+    <div class="dt">🕌 Deen panel · Bhilwara</div>
+    <div class="ptgrid" id="ptgrid"></div>
+    <div class="deenrow">
+      <span class="nextline" id="nextline"></span>
+      <span class="qib"><span class="arrow" id="qibarrow">➤</span><span id="qibdeg"></span></span>
+    </div>
+    <div class="tas">
+      <button class="tasbtn" id="tasbtn" type="button" aria-label="Tasbih counter">0</button>
+      <div class="tasinfo">
+        <div class="tasname" id="tasname">SubhanAllah</div>
+        <div class="tasbar"><i id="tasbar" style="width:0%"></i></div>
+        <div class="tasmeta"><span id="tasround">round 0</span><span id="tastoday">today 0</span></div>
+      </div>
+      <button class="tasreset" id="tasreset" type="button">reset</button>
+    </div>
   </div>
   <div class="whead"><span class="wt" id="wtitle">This week</span>
     <button class="wtog" id="wtog" type="button">month view</button></div>
@@ -135,6 +199,10 @@ form.add input[name=nm]{flex:1;min-width:140px}
       <option value="Morning">Morning</option><option value="Afternoon">Afternoon</option>
       <option value="Evening">Evening</option><option value="Night">Night</option>
     </select>
+    <select name="ty">
+      <option value="check">Tick habit</option><option value="count">Count habit</option>
+    </select>
+    <input name="goal" type="number" min="1" max="999" value="4" title="Daily target for count habits" style="width:74px">
     <select name="wk" title="Weekly target">
       <option value="7">Daily (7×/wk)</option><option value="5">5×/week</option>
       <option value="3">3×/week</option><option value="2">2×/week</option>
@@ -156,28 +224,35 @@ form.add input[name=nm]{flex:1;min-width:140px}
 <script>
 (function(){
 "use strict";
-var KEY="azzroutine_v1";
+var KEY="azzroutine_v2";
 var COLS=["#0ea5e9","#059669","#b45309","#7c3aed","#e11d48","#0d9488"];
 var SLOTS=["Morning","Afternoon","Evening","Night"];
 var SLOT_EMO={Morning:"🌅",Afternoon:"☀️",Evening:"🌇",Night:"🌙"};
+var LAT=25.3468, LNG=74.6412;               /* Bhilwara, Rajasthan */
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function today(){return iso(new Date());}
 function load(){
   var s=null;
-  try{s=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  try{s=JSON.parse(localStorage.getItem(KEY))||JSON.parse(localStorage.getItem("azzroutine_v1"));}catch(e){}
   if(!s||!s.habits){
     s={habits:[
-      {id:"h1",nm:"Five prayers on time",emo:"🕌",slot:"Morning",c:0,wk:7,rem:""},
-      {id:"h2",nm:"Kalima / Quran recitation 10 min",emo:"📿",slot:"Morning",c:5,wk:7,rem:""},
-      {id:"h3",nm:"25-min study sprint before school",emo:"⚡",slot:"Morning",c:1,wk:7,rem:""},
-      {id:"h4",nm:"Revise yesterday's notes once",emo:"📒",slot:"Afternoon",c:3,wk:5,rem:""},
-      {id:"h5",nm:"10 physics numericals",emo:"🧮",slot:"Evening",c:2,wk:7,rem:""},
-      {id:"h6",nm:"Walk or exercise 20 min",emo:"🏃",slot:"Evening",c:4,wk:5,rem:""},
-      {id:"h7",nm:"Flashcard drill before sleep",emo:"🃏",slot:"Night",c:6,wk:7,rem:"21:45"},
-      {id:"h8",nm:"Lights off by 11:30 pm",emo:"😴",slot:"Night",c:0,wk:7,rem:"23:20"}
-    ],log:{}};
+      {id:"h1",nm:"Five prayers on time",emo:"🕌",slot:"Morning",c:0,wk:7,rem:"",t:"check"},
+      {id:"h2",nm:"Kalima / Quran recitation 10 min",emo:"📿",slot:"Morning",c:5,wk:7,rem:"",t:"check"},
+      {id:"h3",nm:"25-min study sprint before school",emo:"⚡",slot:"Morning",c:1,wk:7,rem:"",t:"check"},
+      {id:"h4",nm:"Revise yesterday's notes once",emo:"📒",slot:"Afternoon",c:3,wk:5,rem:"",t:"check"},
+      {id:"h10",nm:"Water — 8 glasses",emo:"💧",slot:"Afternoon",c:1,wk:7,rem:"",t:"count",goal:8,unit:"glasses"},
+      {id:"h5",nm:"10 physics numericals",emo:"🧮",slot:"Evening",c:2,wk:7,rem:"",t:"count",goal:10,unit:"sums"},
+      {id:"h9",nm:"Quran reading — 4 pages",emo:"📖",slot:"Evening",c:5,wk:7,rem:"",t:"count",goal:4,unit:"pages"},
+      {id:"h6",nm:"Walk or exercise 20 min",emo:"🏃",slot:"Evening",c:4,wk:5,rem:"",t:"check"},
+      {id:"h7",nm:"Flashcard drill before sleep",emo:"🃏",slot:"Night",c:6,wk:7,rem:"21:45",t:"check"},
+      {id:"h8",nm:"Lights off by 11:30 pm",emo:"😴",slot:"Night",c:0,wk:7,rem:"23:20",t:"check"}
+    ],log:{},cnt:{},tas:{}};
   }
-  s.habits.forEach(function(h){ if(h.wk==null)h.wk=7; if(h.rem==null)h.rem=""; });
+  s.habits.forEach(function(h){
+    if(h.wk==null)h.wk=7; if(h.rem==null)h.rem=""; if(!h.t)h.t="check";
+    if(h.t==="count"&&!h.goal)h.goal=5; if(h.t==="count"&&!h.unit)h.unit="×";
+  });
+  if(!s.cnt)s.cnt={}; if(!s.tas)s.tas={};
   return s;
 }
 var S=load(), view=today(), monthMode=false, notified={};
@@ -188,13 +263,22 @@ function setDone(hid,d,on){
   if(on)S.log[d][hid]=1;else delete S.log[d][hid];
   save();
 }
+function cntOf(hid,d){return (S.cnt[d]&&S.cnt[d][hid])||0;}
+function addCnt(hid,d,n){
+  if(!S.cnt[d])S.cnt[d]={};
+  var h=byId(hid);
+  S.cnt[d][hid]=Math.max(0,cntOf(hid,d)+n);
+  if(h&&S.cnt[d][hid]>=h.goal&&!doneOn(hid,d))setDone(hid,d,true);
+  if(h&&S.cnt[d][hid]<h.goal&&doneOn(hid,d))setDone(hid,d,false);
+  save();
+}
+function byId(hid){for(var i=0;i<S.habits.length;i++)if(S.habits[i].id===hid)return S.habits[i];return null;}
 function streak(hid){
   var n=0,d=new Date();
   if(!doneOn(hid,iso(d)))d.setDate(d.getDate()-1);
   while(doneOn(hid,iso(d))&&n<4000){n++;d.setDate(d.getDate()-1);}
   return n;
 }
-/* Loop-style habit strength: exponential smoothing, misses decay gently */
 function strength(hid){
   var days=[],d=new Date(),i;
   for(i=0;i<120;i++){days.unshift(iso(d));d.setDate(d.getDate()-1);}
@@ -229,6 +313,7 @@ function weekScore(){
 var $=function(id){return document.getElementById(id);};
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");
   clearTimeout(t._x);t._x=setTimeout(function(){t.classList.remove("on");},2100);}
+function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
 function confetti(){
   var c=$("confx"),x=c.getContext("2d");
   c.width=innerWidth;c.height=innerHeight;
@@ -244,6 +329,118 @@ function confetti(){
     if(f<110)requestAnimationFrame(tick);else x.clearRect(0,0,c.width,c.height);
   })();
 }
+/* ================= prayer times (adhan-js / praytimes maths, Karachi method) ==== */
+var D2R=Math.PI/180;
+function sinD(x){return Math.sin(x*D2R);} function cosD(x){return Math.cos(x*D2R);}
+function tanD(x){return Math.tan(x*D2R);}
+function asinD(x){return Math.asin(x)/D2R;} function acosD(x){return Math.acos(x)/D2R;}
+function atan2D(y,x){return Math.atan2(y,x)/D2R;}
+function fixA(a){a=a-(360*Math.floor(a/360));return a<0?a+360:a;}
+function fixH(h){h=h-(24*Math.floor(h/24));return h<0?h+24:h;}
+function julian(y,m,d){if(m<=2){y-=1;m+=12;}var A=Math.floor(y/100),B=2-A+Math.floor(A/4);
+  return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5;}
+function sunPos(jd){
+  var D=jd-2451545.0;
+  var g=fixA(357.529+0.98560028*D), q=fixA(280.459+0.98564736*D);
+  var L=fixA(q+1.915*sinD(g)+0.020*sinD(2*g));
+  var e=23.439-0.00000036*D;
+  var decl=asinD(sinD(e)*sinD(L));
+  var RA=fixH(atan2D(cosD(e)*sinD(L),cosD(L))/15);
+  return {decl:decl, eqt:q/15-RA};
+}
+function prayerTimes(date){
+  var tz=-new Date().getTimezoneOffset()/60;
+  var jd=julian(date.getFullYear(),date.getMonth()+1,date.getDate())-LNG/(15*24);
+  var sp=sunPos(jd+0.5-tz/24);
+  var dhuhr=fixH(12+tz-LNG/15-sp.eqt);
+  function angleT(ang){
+    var v=(-sinD(ang)-sinD(sp.decl)*sinD(LAT))/(cosD(sp.decl)*cosD(LAT));
+    if(v>1||v<-1)return 0;
+    return acosD(v)/15;
+  }
+  var asrAlt=-atan2D(1,1+tanD(Math.abs(LAT-sp.decl)));  /* -acot(1+tan|lat-decl|) */
+  function asrT(){
+    var v=(sinD(asrAlt)-sinD(sp.decl)*sinD(LAT))/(cosD(sp.decl)*cosD(LAT));
+    if(v>1||v<-1)return 0;
+    return acosD(v)/15;
+  }
+  return {
+    Fajr:dhuhr-angleT(18), Sunrise:dhuhr-angleT(0.833), Dhuhr:dhuhr+0.0333,
+    Asr:dhuhr+asrT(), Maghrib:dhuhr+angleT(0.833), Isha:dhuhr+angleT(18)
+  };
+}
+function fmtH(h){
+  h=fixH(h);
+  var hh=Math.floor(h), mm=Math.round((h-hh)*60);
+  if(mm===60){hh=(hh+1)%24;mm=0;}
+  var ap=hh>=12?"pm":"am", h12=hh%12; if(h12===0)h12=12;
+  return h12+":"+String(mm).padStart(2,"0")+" "+ap;
+}
+var PT_NAMES=["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"];
+function renderDeen(){
+  var now=new Date(), pt=prayerTimes(now);
+  var g=$("ptgrid"); g.innerHTML="";
+  var nowH=now.getHours()+now.getMinutes()/60+now.getSeconds()/3600;
+  var nextName=null;
+  for(var i=0;i<PT_NAMES.length;i++){
+    if(pt[PT_NAMES[i]]>nowH){nextName=PT_NAMES[i];break;}
+  }
+  PT_NAMES.forEach(function(n){
+    var el=document.createElement("div");
+    el.className="pt"+(n===nextName?" next":"");
+    el.innerHTML='<div class="pn">'+n+'</div><div class="pv">'+fmtH(pt[n])+'</div>';
+    g.appendChild(el);
+  });
+  var nl=$("nextline");
+  if(nextName){
+    var diff=pt[nextName]-nowH, hm=Math.floor(diff), ms=Math.round((diff-hm)*60);
+    nl.innerHTML='Next: <b>'+nextName+'</b> in '+hm+'h '+String(ms).padStart(2,'0')+'m';
+  } else {
+    var pt2=prayerTimes(new Date(now.getTime()+86400000));
+    var diff2=24-nowH+pt2.Fajr, hm2=Math.floor(diff2), ms2=Math.round((diff2-hm2)*60);
+    nl.innerHTML='Next: <b>Fajr</b> tomorrow in '+hm2+'h '+String(ms2).padStart(2,'0')+'m';
+  }
+  /* qibla bearing to Kaaba (21.4225 N, 39.8262 E) */
+  var dL=39.8262-LNG;
+  var q=fixA(atan2D(sinD(dL), cosD(LAT)*tanD(21.4225)-sinD(LAT)*cosD(dL)));
+  $("qibdeg").textContent="Qibla "+Math.round(q)+"° from north";
+  $("qibarrow").style.transform="rotate("+(q-90)+"deg)";
+  /* hijri date */
+  try{
+    var hj=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(now);
+    $("hijri").innerHTML='<b>☪ '+hj+'</b><span>'+now.toLocaleDateString("en",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+'</span>';
+  }catch(e){$("hijri").textContent=now.toDateString();}
+}
+/* ================= tasbih (33/33/34 sequence, flipper-dhikr / sibhati pattern) == */
+var TAS_SEQ=[{n:"SubhanAllah",t:33},{n:"Alhamdulillah",t:33},{n:"Allahu Akbar",t:34}];
+function tasState(){
+  var d=today();
+  if(!S.tas[d])S.tas[d]={i:0,c:0,rounds:0,total:0};
+  return S.tas[d];
+}
+function renderTas(){
+  var st=tasState(), cur=TAS_SEQ[st.i];
+  $("tasbtn").textContent=st.c;
+  $("tasname").textContent=cur.n+" · "+st.c+" / "+cur.t;
+  $("tasbar").style.width=Math.round(st.c/cur.t*100)+"%";
+  $("tasround").textContent="rounds "+st.rounds;
+  $("tastoday").textContent="today "+st.total;
+}
+$("tasbtn").onclick=function(){
+  var st=tasState(), cur=TAS_SEQ[st.i];
+  st.c++; st.total++;
+  if(st.c>=cur.t){
+    buzz([50,40,50]);
+    st.i=(st.i+1)%3; st.c=0;
+    if(st.i===0)st.rounds++;
+    toast(cur.n+" complete ✓");
+  } else buzz(12);
+  save(); renderTas();
+};
+$("tasreset").onclick=function(){
+  var st=tasState(); st.i=0; st.c=0; save(); renderTas(); toast("Tasbih sequence reset");
+};
+/* ================= calendar + habits ================= */
 function renderCal(){
   var w=$("week");w.innerHTML="";
   $("wtitle").textContent=monthMode?"Last 5 weeks":"This week";
@@ -280,7 +477,7 @@ function renderCal(){
   }
 }
 function render(){
-  renderCal();
+  renderDeen(); renderTas(); renderCal();
   var box=$("slots");box.innerHTML="";
   SLOTS.forEach(function(sl){
     var hs=S.habits.filter(function(h){return h.slot===sl;});
@@ -299,17 +496,37 @@ function render(){
       var meta='<span class="flame">🔥 '+streak(h.id)+'d</span> · '+
         '<span class="strb">💪 '+Math.round(strength(h.id)*100)+'%</span> · '+
         (h.wk>=7?"daily":h.wk+"×/wk")+(h.rem?" · ⏰ "+h.rem:"");
+      var right;
+      if(h.t==="count"){
+        var cn=cntOf(h.id,view);
+        right='<div class="cntwrap"><button class="minus" type="button" aria-label="Undo one">−</button>'+
+          '<span class="cn">'+cn+'/'+h.goal+'</span>'+
+          '<button class="plus" type="button" aria-label="Add one '+h.unit+'">+1</button></div>'+
+          '<div style="position:absolute;left:14px;right:14px;bottom:6px" class="cbar"><i style="width:'+
+          Math.min(100,Math.round(cn/h.goal*100))+'%"></i></div>';
+      } else {
+        right='<button class="tick" type="button" aria-label="Toggle '+h.nm+'">✓</button>';
+      }
       el.innerHTML='<span class="emo">'+h.emo+'</span>'+
         '<div style="flex:1;min-width:0"><div class="nm">'+h.nm+'</div>'+
-        '<div class="mt">'+meta+'</div><div class="dots">'+dots+'</div></div>'+
-        '<button class="tick" type="button" aria-label="Toggle '+h.nm+'">✓</button>'+
+        '<div class="mt">'+meta+(h.t==="count"?" · "+h.unit:"")+'</div><div class="dots">'+dots+'</div></div>'+
+        right+
         '<button class="del" type="button" aria-label="Delete habit">✕</button>';
-      el.querySelector(".tick").onclick=function(){
+      var tk=el.querySelector(".tick");
+      if(tk)tk.onclick=function(){
         var was=doneOn(h.id,view);
         setDone(h.id,view,!was);
         if(!was&&view===today()&&dayPct(today())>=1){confetti();toast("Perfect day! Every habit done 🔥");}
         render();
       };
+      var pl=el.querySelector(".plus");
+      if(pl)pl.onclick=function(){
+        addCnt(h.id,view,1); buzz(12);
+        if(cntOf(h.id,view)===h.goal){buzz([40,40,40]);toast(h.emo+" "+h.nm+" target complete!");}
+        render();
+      };
+      var mn=el.querySelector(".minus");
+      if(mn)mn.onclick=function(){addCnt(h.id,view,-1);render();};
       el.querySelector(".del").onclick=function(){
         if(confirm("Delete \""+h.nm+"\" and its history?")){
           S.habits=S.habits.filter(function(x){return x.id!==h.id;});save();render();
@@ -337,12 +554,14 @@ $("addbtn").onclick=function(){$("addf").classList.toggle("on");
 $("addcancel").onclick=function(){$("addf").classList.remove("on");};
 $("addf").onsubmit=function(e){
   e.preventDefault();
-  var f=e.target, rem=f.rem.value||"";
+  var f=e.target, rem=f.rem.value||"", ty=f.ty.value;
   if(rem&&"Notification" in window&&Notification.permission==="default"){
     Notification.requestPermission();
   }
   S.habits.push({id:"h"+Date.now(),nm:f.nm.value.trim(),emo:f.emo.value.trim()||"✅",
-    slot:f.slot.value,wk:parseInt(f.wk.value,10)||7,rem:rem,
+    slot:f.slot.value,wk:parseInt(f.wk.value,10)||7,rem:rem,t:ty,
+    goal:ty==="count"?Math.max(1,parseInt(f.goal.value,10)||5):undefined,
+    unit:ty==="count"?"×":undefined,
     c:Math.floor(Math.random()*COLS.length)});
   save();f.classList.remove("on");f.nm.value="";f.rem.value="";render();toast("Habit added");
 };
@@ -358,15 +577,17 @@ $("impf").onchange=function(e){
   var r=new FileReader();
   r.onload=function(){
     try{var s=JSON.parse(r.result);
-      if(s&&s.habits&&s.log){S=s;S.habits.forEach(function(h){if(h.wk==null)h.wk=7;if(h.rem==null)h.rem="";});
+      if(s&&s.habits&&s.log){S=s;
+        S.habits.forEach(function(h){if(h.wk==null)h.wk=7;if(h.rem==null)h.rem="";if(!h.t)h.t="check";});
+        if(!s.cnt)S.cnt={}; if(!s.tas)S.tas={};
         save();render();toast("Routine restored");}
       else toast("Bad backup file");
     }catch(err){toast("Could not read that file");}
   };
   r.readAsText(e.target.files[0]);
 };
-/* Loop-style reminders while the app is open */
 setInterval(function(){
+  renderDeen();
   if(!("Notification" in window)||Notification.permission!=="granted")return;
   var d=new Date(), now=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
   S.habits.forEach(function(h){

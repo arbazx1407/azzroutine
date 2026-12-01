@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e9f3fa">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Azz Routine — daily habit deck</title>
 <style>
 :root{
@@ -243,6 +244,11 @@ body.dark .cbar{background:rgba(125,211,252,.14)}
 .add input,.add select{border:1px solid var(--line);background:var(--card);border-radius:12px;
   padding:9px 10px;font:700 13px var(--f);color:var(--ink);min-height:42px;width:100%}
 .add [name=nm]{grid-column:1/-1}
+.tplrow{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tplrow .lb{font:800 9.5px var(--f);color:var(--mut);text-transform:uppercase;letter-spacing:.1em}
+.tpl{border:1px dashed var(--line2);background:transparent;border-radius:999px;padding:6px 11px;
+  font:800 11px var(--f);color:var(--ink2);cursor:pointer}
+.tpl:active{transform:scale(.94)}
 .add .btn{justify-content:center}
 /* ---- dock ---- */
 .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));
@@ -277,6 +283,17 @@ body.dark .shc{background:rgba(125,211,252,.1)}
 .shs b{display:block;font:800 16px var(--fb);color:var(--ink)}
 .shs span{font:700 9px var(--f);text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
 :focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+/* ---- entrance polish ---- */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+body.boot .hero{animation:rise .4s both}
+body.boot .stat{animation:rise .45s both}
+body.boot .stat:nth-child(2){animation-delay:.06s}
+body.boot .stat:nth-child(3){animation-delay:.12s}
+body.boot .stat:nth-child(4){animation-delay:.18s}
+body.boot .deen{animation:rise .5s .1s both}
+body.boot .hab{animation:rise .4s both}
+#ringfg{transition:stroke-dashoffset .6s ease}
+.wd .bar i,.cbar i,.tasbar i{transition:width .35s ease}
 /* ---- toast / confetti ---- */
 #confx{position:fixed;inset:0;pointer-events:none;z-index:60}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(16px);opacity:0;
@@ -294,7 +311,7 @@ body.dark .shc{background:rgba(125,211,252,.1)}
 @media print{.dock,.del,.wtog,.tasbtn{display:none!important}}
 </style>
 </head>
-<body>
+<body class="boot">
 <div class="wrap">
   <header>
     <div class="brand"><span id="logoic"></span><span>Azz Routine<small>daily habit deck</small></span></div>
@@ -378,6 +395,7 @@ body.dark .shc{background:rgba(125,211,252,.1)}
       <option value="3">3×/week</option><option value="2">2×/week</option>
     </select>
     <input name="rem" type="time" title="Reminder time (optional)">
+    <div class="tplrow" id="tplrow"></div>
     <button class="btn pri" type="submit">Add habit</button>
     <button class="btn" type="button" id="addcancel">Cancel</button>
   </form>
@@ -801,6 +819,44 @@ $("fsadd").onclick=function(){
   toast("Custom dhikr added: "+n);
 };
 setProfLabel();
+/* ---- habit templates ---- */
+var TPLS=[
+  {n:"Exam day",hs:[
+    {nm:"2 revision sprints (25 min)",emo:"📝",slot:"Morning",t:"count",goal:2,unit:"sprints",g:"study"},
+    {nm:"Solve 1 sample paper",emo:"✍️",slot:"Afternoon",t:"check",g:"study"},
+    {nm:"Mistake-book weak topics",emo:"📕",slot:"Evening",t:"check",g:"study"}]},
+  {n:"Ramadan day",hs:[
+    {nm:"Sehri + fast niyyah",emo:"🌙",slot:"Morning",t:"check",g:"deen"},
+    {nm:"Quran 1 juz (20 pages)",emo:"📖",slot:"Afternoon",t:"count",goal:20,unit:"pages",g:"deen"},
+    {nm:"Iftar dua + water",emo:"🤲",slot:"Evening",t:"check",g:"deen"},
+    {nm:"Taraweeh",emo:"🕌",slot:"Night",t:"check",g:"deen"}]},
+  {n:"Light day",hs:[
+    {nm:"10-min walk outside",emo:"🚶",slot:"Evening",t:"check",g:"health"},
+    {nm:"Read 5 pages of anything",emo:"📚",slot:"Night",t:"count",goal:5,unit:"pages",g:"study"}]}
+];
+(function(){
+  var r=$("tplrow");
+  r.innerHTML='<span class="lb">Templates:</span>';
+  TPLS.forEach(function(t){
+    var b=document.createElement("button");
+    b.type="button";b.className="tpl";b.textContent="+ "+t.n;
+    b.onclick=function(){
+      var added=0;
+      t.hs.forEach(function(h){
+        var dup=S.habits.some(function(x){return x.nm===h.nm;});
+        if(dup)return;
+        S.habits.push({id:"h"+Date.now()+Math.random().toString(36).slice(2,6),
+          nm:h.nm,emo:h.emo,slot:h.slot,wk:h.wk||7,rem:"",t:h.t,g:h.g,
+          goal:h.goal,unit:h.t==="count"?(h.unit||"×"):undefined,
+          c:Math.floor(Math.random()*COLS.length)});
+        added++;
+      });
+      save();render();
+      toast(added?added+" habits added from “"+t.n+"”":"“"+t.n+"” habits already present");
+    };
+    r.appendChild(b);
+  });
+})();
 /* ================= calendar + habits ================= */
 var MOODS=["😄","🙂","😐","😫","🤒"];
 function renderMood(){
@@ -844,6 +900,7 @@ function renderReview(){
     S.habits.forEach(function(h){if(doneOn(h.id,ds))checks++;});});
   var tas=0;days.forEach(function(ds){if(S.tas[ds])tas+=S.tas[ds].total||0;});
   $("review").innerHTML='<div class="rt">'+ic("chart")+' Week review'+
+    '<button class="shr" id="csvbtn" type="button">CSV</button>'+
     '<button class="shr" id="sharebtn" type="button">Share card</button></div>'+
     '<div class="rr"><span>Completion (7 days)</span><b>'+Math.round(weekScore()*100)+'%</b></div>'+
     '<div class="rr"><span>Perfect days</span><b>'+perfect+'/7</b></div>'+
@@ -852,6 +909,24 @@ function renderReview(){
     (worst&&worst!==best?'<div class="rr"><span>Needs love</span><b>'+worst.emo+' '+worst._w7+'/7</b></div>':'')+
     (tas?'<div class="rr"><span>Tasbih this week</span><b>'+ic("beads")+' '+tas+'</b></div>':'');
   var sb=$("sharebtn");if(sb)sb.onclick=shareWeek;
+  var cb=$("csvbtn");if(cb)cb.onclick=exportCsv;
+}
+function exportCsv(){
+  var rows=["date,habit,type,done,count"], dates={};
+  Object.keys(S.log).forEach(function(d){dates[d]=1;});
+  Object.keys(S.cnt).forEach(function(d){dates[d]=1;});
+  Object.keys(dates).sort().forEach(function(ds){
+    S.habits.forEach(function(h){
+      var dn=doneOn(h.id,ds), cn=cntOf(h.id,ds);
+      if(!dn&&!cn)return;
+      rows.push(ds+',"'+h.nm.replace(/"/g,'""')+'",'+h.t+','+(dn?1:0)+','+cn);
+    });
+  });
+  var a=document.createElement("a");
+  a.download="azz-routine-data.csv";
+  a.href="data:text/csv,"+encodeURIComponent(rows.join("\n"));
+  a.click();
+  toast("CSV saved to Downloads");
 }
 function shareWeek(){
   var days=[],i;for(i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(iso(d));}
@@ -991,6 +1066,7 @@ function render(){
       if(tk)tk.onclick=function(){
         var was=doneOn(h.id,view);
         setDone(h.id,view,!was);
+        buzz(was?8:14);
         if(!was&&view===today()&&dayPct(today())>=1){confetti();toast("Perfect day! Every habit done 🔥");}
         render();
       };
@@ -1045,17 +1121,36 @@ function render(){
   $("todaybtn").style.display=view===today()?"none":"";
 }
 $("wtog").onclick=function(){calMode=(calMode+1)%3;render();};
-function setDarkIcon(on){$("darkbtn").innerHTML=ic(on?"sun":"moon");}
-$("darkbtn").onclick=function(){
-  var on=document.body.classList.toggle("dark");
-  try{localStorage.setItem("azzroutine_dark",on?"1":"0");}catch(e){}
-  setDarkIcon(on);
-};
-if(localStorage.getItem("azzroutine_dark")==="1"){
-  document.body.classList.add("dark");
+var DM=(function(){
+  try{
+    var m=localStorage.getItem("azz_dm");
+    if(m)return m;
+    return localStorage.getItem("azzroutine_dark")==="1"?"dark":"light";
+  }catch(e){return "light";}
+})();
+function isDarkNow(){
+  if(DM==="dark")return true;
+  if(DM==="light")return false;
+  var h=new Date().getHours();
+  return h>=22||h<5;
 }
+function setDarkIcon(){
+  $("darkbtn").innerHTML=DM==="auto"?ic("clock"):ic(isDarkNow()?"sun":"moon");
+  $("darkbtn").title="Theme: "+DM+" — tap to change";
+}
+function applyDark(){
+  document.body.classList.toggle("dark",isDarkNow());
+  setDarkIcon();
+}
+$("darkbtn").onclick=function(){
+  DM=DM==="light"?"dark":DM==="dark"?"auto":"light";
+  try{localStorage.setItem("azz_dm",DM);}catch(e){}
+  applyDark();
+  toast(DM==="auto"?"Theme: Auto (dark 10 pm – 5 am)":"Theme: "+DM);
+};
+applyDark();
 function setIcons(){
-  setDarkIcon(document.body.classList.contains("dark"));
+  setDarkIcon();
   $("todaybtn").innerHTML=ic("cal")+" Today";
   $("micbtn").innerHTML=ic("mic")+" Voice";
   $("instbtn").innerHTML=ic("download")+" Install";
@@ -1213,6 +1308,7 @@ $("impf").onchange=function(e){
 };
 setInterval(function(){
   renderDeen();
+  applyDark();
   if("Notification" in window&&Notification.permission==="granted"){
     var now2=new Date(), nowH2=now2.getHours()+now2.getMinutes()/60+now2.getSeconds()/3600;
     var ptz=PTMODE==="masjid"?MT_A:prayerTimes(now2);
@@ -1264,6 +1360,7 @@ function setStatIcons(){
 }
 setStatIcons();
 updateGreet();
+setTimeout(function(){document.body.classList.remove("boot");},900);
 if(!S.seen)$("tips").hidden=false;
 $("tipok").onclick=function(){S.seen=1;save();$("tips").hidden=true;};
 if("Notification" in window&&Notification.permission==="default"){

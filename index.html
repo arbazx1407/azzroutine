@@ -121,6 +121,14 @@ body.dark .review .shr{background:rgba(230,199,106,.16);color:var(--gd2)}
 .pt .pn{font:800 9px var(--f);letter-spacing:.08em;text-transform:uppercase;color:#bae6fd}
 .pt .pv{font:800 12.5px var(--fb);color:#fff}
 .pt .pj{font:700 8px var(--f);letter-spacing:.03em;color:rgba(186,230,253,.85);margin-top:1px;text-transform:uppercase}
+.ptk{display:block;margin:5px auto 0;width:24px;height:24px;border-radius:50%;
+  border:1.5px solid rgba(186,230,253,.55);background:transparent;color:transparent;
+  font:800 13px var(--f);cursor:pointer;padding:0;line-height:1}
+.ptk.on{background:linear-gradient(135deg,#34d399,#059669);border-color:transparent;color:#fff;
+  box-shadow:0 2px 8px rgba(52,211,153,.4)}
+.pt.pdone{border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.13)}
+.prline{text-align:center;font:800 11px var(--f);color:#bae6fd;margin:-3px 0 10px;letter-spacing:.03em}
+.prline b{color:var(--gd2)}
 .deengrid{display:grid;grid-template-columns:1fr 1.5fr;gap:9px}
 .qcard,.tcard{background:rgba(255,255,255,.07);border:1px solid rgba(125,211,252,.22);border-radius:16px;padding:11px 12px}
 .qib{display:flex;align-items:center;gap:9px;font:700 11.5px var(--f);color:#bae6fd}
@@ -455,6 +463,7 @@ body.boot .hab{animation:rise .4s both}
     <div class="dhead"><span class="dt" id="dtxt">Deen panel</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="asrtog" id="townbtn" type="button" title="Tap to switch town">Bijainagar</button><button class="asrtog" id="ptmodebtn" type="button" title="Masjid azaan/jamaat timetable vs calculated times">Auto calc</button><button class="asrtog" id="asrbtn" type="button" title="Asr calculation: Standard (Shafi'i) or Hanafi">Asr: Standard</button></span></div>
     <div class="nextban" id="nextline"></div>
     <div class="ptgrid" id="ptgrid"></div>
+    <div class="prline" id="prline"></div>
     <div class="deengrid">
       <div class="qcard"><div class="qib"><span class="arrow" id="qibarrow">➤</span><span id="qibdeg"></span></div></div>
       <div class="tcard">
@@ -638,6 +647,7 @@ function load(){
   });
   if(!s.cnt)s.cnt={}; if(!s.tas)s.tas={}; if(!s.mood)s.mood={}; if(s.tasProf==null)s.tasProf=0;
   if(!s.tasC)s.tasC=[]; if(!s.tasAll)s.tasAll={};
+  if(!s.pl)s.pl={};
   if(s.qur==null)s.qur=1;
   if(s.qtr==null)s.qtr="ru";
   if(s.hbk==null)s.hbk="";
@@ -786,6 +796,7 @@ function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");
 function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
 function confetti(){
   var c=$("confx"),x=c.getContext("2d");
+  if(!x)return;
   c.width=innerWidth;c.height=innerHeight;
   var P=[],cols=["#0ea5e9","#22d3ee","#34d399","#fbbf24","#f472b6","#a78bfa"];
   for(var i=0;i<90;i++)P.push({x:c.width/2+(Math.random()-.5)*120,y:c.height*.4,
@@ -852,6 +863,30 @@ var PTMODE=(function(){try{return localStorage.getItem("azz_ptmode")==="masjid"?
    Asr 4:15/4:30, Maghrib 5:42, Isha 7:15/7:30 */
 var MT_A={Fajr:6,Sunrise:null,Dhuhr:13.75,Asr:16.25,Maghrib:17.7,Isha:19.25};
 var MT_J={Fajr:6.5,Dhuhr:14,Asr:16.5,Maghrib:17.7,Isha:19.5};
+var PRAY5=["Fajr","Dhuhr","Asr","Maghrib","Isha"];
+function plDone(d){var p=S.pl[d]||{},n=0;PRAY5.forEach(function(k){if(p[k])n++;});return n;}
+function plStreak(){
+  var n=0,d=new Date();
+  if(plDone(iso(d))<5)d.setDate(d.getDate()-1);
+  while(plDone(iso(d))>=5&&n<4000){n++;d.setDate(d.getDate()-1);}
+  return n;
+}
+function plToggle(name){
+  var d=today();
+  if(!S.pl[d])S.pl[d]={};
+  if(S.pl[d][name])delete S.pl[d][name];else S.pl[d][name]=1;
+  save();
+  var c=plDone(d);
+  if(c===5){
+    confetti();buzz([40,40,40]);blip(990,.1);
+    setTimeout(function(){blip(1320,.14);},120);
+    toast("MashAllah! All 5 prayers done 🕌");
+    if(byId("h1")&&!doneOn("h1",d))setDone("h1",d,true);
+  } else {
+    buzz(S.pl[d][name]?14:8);blip(S.pl[d][name]?880:520);
+  }
+  render();
+}
 function renderDeen(){
   var now=new Date(), cpt=prayerTimes(now), pt=cpt, ptJ=null;
   if(PTMODE==="masjid"){
@@ -864,13 +899,21 @@ function renderDeen(){
   for(var i=0;i<PT_NAMES.length;i++){
     if(pt[PT_NAMES[i]]>nowH){nextName=PT_NAMES[i];break;}
   }
+  var dToday=today(), plO=S.pl[dToday]||{};
   PT_NAMES.forEach(function(n){
     var el=document.createElement("div");
-    el.className="pt"+(n===nextName?" next":"");
+    var isPr=PRAY5.indexOf(n)>=0, isDone=isPr&&!!plO[n];
+    el.className="pt"+(n===nextName?" next":"")+(isDone?" pdone":"");
     el.innerHTML='<div class="pn">'+n+'</div><div class="pv">'+fmtH(pt[n])+'</div>'+
-      (ptJ&&ptJ[n]!=null&&ptJ[n]!==pt[n]?'<div class="pj">jamaat '+fmtH(ptJ[n])+'</div>':'');
+      (ptJ&&ptJ[n]!=null&&ptJ[n]!==pt[n]?'<div class="pj">jamaat '+fmtH(ptJ[n])+'</div>':'')+
+      (isPr?'<button class="ptk'+(isDone?" on":"")+'" type="button" aria-label="Tick '+n+' prayer">✓</button>':'');
+    if(isPr){
+      el.querySelector(".ptk").onclick=function(){plToggle(n);};
+    }
     g.appendChild(el);
   });
+  var pc=plDone(dToday), ps=plStreak();
+  $("prline").innerHTML='Namaz today: <b>'+pc+'/5</b>'+(pc>=5?' · MashAllah ✓':'')+(ps>0?' · 🔥 '+ps+'-day streak':'');
   var nl=$("nextline");
   if(nextName){
     var diff=pt[nextName]-nowH, hm=Math.floor(diff), ms=Math.round((diff-hm)*60);
@@ -1980,7 +2023,7 @@ $("impf").onchange=function(e){
       if(s&&s.habits&&s.log){S=s;
         S.habits.forEach(function(h){if(h.wk==null)h.wk=7;if(h.rem==null)h.rem="";if(!h.t)h.t="check";if(!h.g)h.g=DEFG[h.id]||"study";});
         if(!s.cnt)S.cnt={}; if(!s.tas)S.tas={}; if(!s.mood)S.mood={}; if(S.tasProf==null)S.tasProf=0;
-        if(!S.tasC)S.tasC=[]; if(!S.tasAll)S.tasAll={}; if(S.qur==null)S.qur=1; if(S.qtr==null)S.qtr="ru";
+        if(!S.tasC)S.tasC=[]; if(!S.tasAll)S.tasAll={}; if(!S.pl)S.pl={}; if(S.qur==null)S.qur=1; if(S.qtr==null)S.qtr="ru";
         if(S.hbk==null)S.hbk=""; if(S.hsec==null)S.hsec=-1;
         save();render();toast("Routine restored");}
       else toast("Bad backup file");

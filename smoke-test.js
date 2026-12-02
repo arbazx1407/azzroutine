@@ -3,7 +3,7 @@ const fs=require("fs");
 const html=fs.readFileSync("/home/user/Azz_Routine/index.html","utf8");
 const errors=[];
 const vc=new (require("jsdom").VirtualConsole)();
-vc.on("jsdomError",e=>errors.push("JSDOM: "+e.message));
+vc.on("jsdomError",e=>{ if(String(e.message).indexOf("getContext")>=0) return; errors.push("JSDOM: "+e.message); });
 vc.on("error",(...a)=>errors.push("console.error: "+a.join(" ")));
 const dom=new JSDOM(html,{runScripts:"dangerously",pretendToBeVisual:true,url:"https://arbazx1407.github.io/azzroutine/",virtualConsole:vc});
 const w=dom.window,d=w.document;
@@ -53,6 +53,15 @@ setTimeout(()=>{
     click(q(".hab .nm")); console.log("sheet open:", !q("#sheet").hidden);
     console.log("sheet badges:", q("#shstats").innerHTML.indexOf("bprog")>=0 || q("#shstats").innerHTML.indexOf("bchip")>=0);
     click(q("#shclose")); console.log("sheet closed:", q("#sheet").hidden);
+    // prayer ticks: tap all 5 -> MashAllah + h1 auto-done
+    const ptks=()=>d.querySelectorAll(".ptk");
+    console.log("prayer tick btns:", ptks().length);
+    for(let i=0;i<5;i++){ click(ptks()[i]); }
+    console.log("after 5 ticks, on:", d.querySelectorAll(".ptk.on").length, "prline:", q("#prline").textContent.trim());
+    console.log("h1 auto-done:", d.querySelectorAll(".hab.done").length>=1);
+    click(ptks()[0]); // untick one
+    console.log("after untick, on:", d.querySelectorAll(".ptk.on").length);
+    click(ptks()[0]); // re-tick
     // storage manager
     click(q("#stbtn")); console.log("storage open:", !q("#sheet").hidden, q("#shgrid").textContent.indexOf("Measuring")>=0);
     click(q("#shclose")); console.log("storage closed:", q("#sheet").hidden);

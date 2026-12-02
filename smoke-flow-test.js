@@ -33,6 +33,10 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   await wait(400);
   console.log("quran ayahs rendered:",d.querySelectorAll("#qlist .qay").length);
   console.log("quran aod:",$("#qaod").textContent.indexOf("AYAH OF THE DAY")>=0);
+  /* voice buttons (jsdom has no speechSynthesis -> toast path, must not crash) */
+  click($("#qaodspk"));
+  click($("#qlist .qay .spk"));
+  console.log("quran speak btns:", d.querySelectorAll("#qlist .spk").length);
   click($("#qtog")); /* switch to nastaliq (loads 2nd file) */
   await wait(400);
   console.log("quran toggle ok:",$("#qtog").textContent);
@@ -56,6 +60,9 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
     console.log("first ar len:",hs[0].querySelector(".ar").textContent.length);
     console.log("first ru len:",hs[0].querySelector(".ur").textContent.length);
   }
+  click($("#haodspk"));
+  click($("#hlist .qay .spk"));
+  console.log("hadees speak btns:", d.querySelectorAll("#hlist .spk").length);
   click($("#hnext")); /* next section */
   await wait(500);
   console.log("after next, entries:",d.querySelectorAll("#hlist .qay").length,"meta:",$("#hmeta").textContent);

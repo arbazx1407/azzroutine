@@ -129,6 +129,9 @@ body.dark .review .shr{background:rgba(230,199,106,.16);color:var(--gd2)}
 .pt.pdone{border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.13)}
 .prline{text-align:center;font:800 11px var(--f);color:#bae6fd;margin:-3px 0 10px;letter-spacing:.03em}
 .prline b{color:var(--gd2)}
+.spk{border:1px solid var(--line2);background:var(--card2);border-radius:999px;
+  padding:1px 8px;font-size:12px;cursor:pointer;margin-left:7px;vertical-align:2px;line-height:1.5}
+.spk.spking{background:rgba(4,120,87,.2);border-color:#047857}
 .deengrid{display:grid;grid-template-columns:1fr 1.5fr;gap:9px}
 .qcard,.tcard{background:rgba(255,255,255,.07);border:1px solid rgba(125,211,252,.22);border-radius:16px;padding:11px 12px}
 .qib{display:flex;align-items:center;gap:9px;font:700 11.5px var(--f);color:#bae6fd}
@@ -1097,12 +1100,13 @@ function qBuildSel(){
 }
 function qRender(n){
   if(!QD)return;
+  stopSpk();
   n=Math.max(1,Math.min(114,n));
   QCUR=n;S.qur=n;save();
   var x=QD.s[n-1], h='<div class="qsur"><div class="an">'+x.an+'</div><div class="en">'+x.en+' · '+x.ay.length+' aayat</div></div>';
   for(var i=0;i<x.ay.length;i++){
     var tr=qTr(x,i);
-    h+='<div class="qay"><span class="no">'+(i+1)+'</span><div class="ar">'+x.ay[i][0]+'</div><div class="ur'+(tr.l?" ltr":"")+'">'+tr.t+'</div></div>';
+    h+='<div class="qay"><span class="no">'+(i+1)+'</span><button class="spk" data-i="'+i+'" type="button" title="Suno">🔊</button><div class="ar">'+x.ay[i][0]+'</div><div class="ur'+(tr.l?" ltr":"")+'">'+tr.t+'</div></div>';
   }
   $("qlist").innerHTML=h;
   $("qmeta").textContent="Surah "+n+" / 114";
@@ -1122,7 +1126,10 @@ function qAod(){
   }
   var p=su.ay[ai], tr=qTr(su,ai);
   $("qaod").innerHTML='<div class="ar">'+p[0]+'</div><div class="ur'+(tr.l?" ltr":"")+'">'+tr.t+'</div>'+
-    '<div class="ref">AYAH OF THE DAY · '+su.en+' '+su.n+':'+(ai+1)+'</div>';
+    '<div class="ref">AYAH OF THE DAY · '+su.en+' '+su.n+':'+(ai+1)+
+    '<button class="spk" id="qaodspk" type="button" title="Suno">🔊</button></div>';
+  var ab=$("qaodspk");
+  if(ab)ab.onclick=function(){speakSeq(ab,[[p[0],"ar-SA",0.9],[tr.t,"hi-IN",1]]);};
 }
 $("qtog").onclick=function(){
   if(!QD){qLoad(function(){qRender(S.qur||1);qAod();});return;}
@@ -1174,7 +1181,10 @@ function hAod(){
   var i=Math.abs((t.getFullYear()*372+doy)*2246822519)%HOD.length;
   var p=HOD[i];
   $("haod").innerHTML='<div class="ar">'+p[2]+'</div><div class="ur ltr">'+p[3]+'</div>'+
-    '<div class="ref">HADEES OF THE DAY · '+p[0]+' '+p[1]+'</div>';
+    '<div class="ref">HADEES OF THE DAY · '+p[0]+' '+p[1]+
+    '<button class="spk" id="haodspk" type="button" title="Suno">🔊</button></div>';
+  var hb2=$("haodspk");
+  if(hb2)hb2.onclick=function(){speakSeq(hb2,[[p[2],"ar-SA",0.9],[p[3],"hi-IN",1]]);};
 }
 function hBooks(){
   HBK=null;HSEC=-1;
@@ -1227,6 +1237,7 @@ function hOpenSec(sid){
   else hFetch("hadith-data/"+bk+"/s"+sid+".json",function(d){HSC[key]=d;go(d);});
 }
 function hShowHads(d,sid){
+  stopSpk();
   var si=-1;
   for(var i=0;i<HBK.secs.length;i++)if(HBK.secs[i][0]===sid){si=i;break;}
   var sn=HBK.secs[si]||[sid,"",""];
@@ -1235,13 +1246,14 @@ function hShowHads(d,sid){
   $("hmeta").textContent=HBK.n+" · sec "+(si+1)+"/"+HBK.secs.length;
   var h='<div class="qsur"><div class="an" style="font-size:17px">'+(sn[2]||sn[1])+
     '</div><div class="en">'+sn[1]+'</div></div>';
-  d.h.forEach(function(x){
+  d.h.forEach(function(x,xi){
     var g=(x[2]||"").toLowerCase(),gc="o";
     if(g.indexOf("sahih")===0)gc="s";
     else if(g.indexOf("hasan")===0)gc="h";
     else if(g.indexOf("da")===0)gc="d";
     h+='<div class="qay"><div class="href">'+HBK.n+' '+x[0]+
-       (x[2]?'<span class="hg '+gc+'">'+x[2]+'</span>':'')+'</div>'+
+       (x[2]?'<span class="hg '+gc+'">'+x[2]+'</span>':'')+
+       '<button class="spk" data-i="'+xi+'" type="button" title="Suno">🔊</button></div>'+
        '<div class="ar">'+x[1]+'</div><div class="ur ltr">'+(x[3]||'')+'</div></div>';
   });
   $("hlist").innerHTML=h;
@@ -1494,6 +1506,79 @@ function clearMatch(test,msg){
     renderStorage();
   }).catch(function(){toast("Clear failed");});
 }
+/* ---- voice: speak ayah/hadees (device TTS) (v27) ---- */
+function stopSpk(){
+  try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
+  var prev=document.querySelector(".spk.spking");
+  if(prev)prev.classList.remove("spking");
+}
+function pickVoice(lang){
+  try{
+    var vs=window.speechSynthesis.getVoices()||[],i;
+    for(i=0;i<vs.length;i++)if(vs[i].lang===lang)return vs[i];
+    var p=lang.split("-")[0];
+    for(i=0;i<vs.length;i++)if(vs[i].lang&&vs[i].lang.indexOf(p)===0)return vs[i];
+  }catch(e){}
+  return null;
+}
+function chunkText(t,max){
+  t=String(t||"");
+  if(t.length<=max)return [t];
+  var words=t.split(/\s+/),out=[],cur="";
+  words.forEach(function(w){
+    if((cur+" "+w).length>max&&cur){out.push(cur);cur=w;}
+    else cur=cur?cur+" "+w:w;
+  });
+  if(cur)out.push(cur);
+  return out;
+}
+function speakSeq(btn,parts){
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
+    toast("Is browser me voice support nahi — Chrome me kholo");return;
+  }
+  var ss=window.speechSynthesis;
+  if(btn.classList.contains("spking")){ss.cancel();btn.classList.remove("spking");return;}
+  ss.cancel();
+  var prev=document.querySelector(".spk.spking");
+  if(prev)prev.classList.remove("spking");
+  var q=[];
+  parts.forEach(function(p){
+    if(!p[0])return;
+    chunkText(p[0],180).forEach(function(c){q.push([c,p[1],p[2]]);});
+  });
+  if(!q.length)return;
+  btn.classList.add("spking");
+  var i=0;
+  function next(){
+    if(i>=q.length){btn.classList.remove("spking");return;}
+    var it=q[i++];
+    var u=new SpeechSynthesisUtterance(it[0]);
+    u.lang=it[1];u.rate=it[2]||1;
+    var v=pickVoice(it[1]);if(v)u.voice=v;
+    u.onend=next;
+    u.onerror=function(){btn.classList.remove("spking");};
+    ss.speak(u);
+  }
+  next();
+}
+$("qlist").addEventListener("click",function(e){
+  var b=e.target&&e.target.closest?e.target.closest(".spk"):null;
+  if(!b||!QD)return;
+  var idx=parseInt(b.getAttribute("data-i"),10);
+  var su=QD.s[QCUR-1];
+  if(!su||isNaN(idx)||!su.ay[idx])return;
+  var tr=qTr(su,idx);
+  speakSeq(b,[[su.ay[idx][0],"ar-SA",0.9],[tr.t,"hi-IN",1]]);
+});
+$("hlist").addEventListener("click",function(e){
+  var b=e.target&&e.target.closest?e.target.closest(".spk"):null;
+  if(!b||HSEC<0||!S.hbk)return;
+  var d=HSC[S.hbk+":"+HSEC];
+  var idx=parseInt(b.getAttribute("data-i"),10);
+  if(!d||isNaN(idx)||!d.h[idx])return;
+  var x=d.h[idx];
+  speakSeq(b,[[x[1],"ar-SA",0.9],[x[3],"hi-IN",1]]);
+});
 /* ---- weekday schedule picker ---- */
 var DAYL=["S","M","T","W","T","F","S"];
 (function(){
